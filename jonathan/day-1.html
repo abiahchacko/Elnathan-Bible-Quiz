@@ -1,0 +1,178 @@
+<!-- Jonathan's Daily Bible Quiz -->
+<style>
+:root{
+  --bg:#EEF7FF; --card:#FFFFFF; --ink:#1F2A37; --muted:#5D6B7B; --line:#CFE3F5;
+  --gold:#F5A623; --deep:#1F6FB2; --good:#2F8F5B; --goodbg:#E3F4EA; --bad:#C2453D; --badbg:#FBE6E3;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#121B26; --card:#1B2633; --ink:#EEF4FA; --muted:#A9B8C8; --line:#2C3B4D;
+    --gold:#F7B84B; --deep:#8EC5F5; --good:#6FD39B; --goodbg:#1E3A2B; --bad:#F08A80; --badbg:#41231F; color-scheme: dark; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded","Nunito","Trebuchet MS",system-ui,sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:24px 18px 48px}
+.day{color:var(--muted);font-weight:700;margin:0 0 4px}
+h1{font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.1;margin:0 0 6px;color:var(--deep)}
+.topic{font-size:1.15rem;margin:0 0 18px}
+.stats{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-weight:800}
+.stars{color:var(--gold)}
+.track{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:20px}
+.fill{height:100%;background:var(--gold);width:0;transition:width .3s}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.qnum{color:var(--muted);font-weight:700;margin:0 0 6px}
+.q{font-size:1.8rem;line-height:1.3;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font:inherit;font-size:1.5rem;font-weight:800;padding:18px 18px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--deep)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--goodbg);border-color:var(--good);color:var(--good)}
+.opt.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.opt:focus-visible,.btn:focus-visible,.speak:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.feedback{margin-top:16px;padding:14px 16px;border-radius:14px;font-size:1.1rem;line-height:1.45}
+.feedback.good{background:var(--goodbg);color:var(--good);font-weight:800}
+.feedback.bad{background:var(--badbg);color:var(--ink)}
+.feedback.bad b{color:var(--bad)}
+.ref{display:inline-block;margin-top:8px;font-weight:800;color:var(--deep)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{font:inherit;font-size:1.15rem;font-weight:800;border:0;border-radius:999px;padding:12px 24px;background:var(--deep);color:#fff;cursor:pointer}
+.btn[hidden]{display:none}
+.speak{font:inherit;font-size:1.15rem;font-weight:800;background:transparent;border:2px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 14px;cursor:pointer}
+.done h2{font-size:1.8rem;margin:0 0 6px;color:var(--deep)}
+.done ul{padding-left:20px;line-height:1.6}
+.done a{color:var(--deep);font-weight:700}
+</style>
+
+<div class="wrap">
+  <p class="day" id="day"></p>
+  <h1>Jonathan's Bible Quiz</h1>
+  <p class="topic" id="topic"></p>
+  <div class="stats"><span id="count"></span><span class="stars" id="score"></span></div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <div id="stage"></div>
+</div>
+
+<script>
+/*QUIZ_DATA_START*/
+const QUIZ = {
+  day: 1,
+  date: "2026-12-02",
+  topic: "God made everything!",
+  // First option is always the right answer; the page shuffles them.
+  questions: [
+    {q:"Who made the whole world?", o:["God","A king","A giant"], r:"Genesis 1:1"},
+    {q:"What did God make first?", o:["Light","Cars","Houses"], r:"Genesis 1:3"},
+    {q:"What did God put in the sky to shine in the day?", o:["The sun","A lamp","A candle"], r:"Genesis 1:16"},
+    {q:"What did God make to fly in the sky?", o:["Birds","Fish","Cows"], r:"Genesis 1:20-21"},
+    {q:"What did God make to swim in the sea?", o:["Fish","Lions","Sheep"], r:"Genesis 1:20-21"},
+    {q:"When God looked at everything he made, what did he say it was?", o:["Very good","Too small","Not finished"], r:"Genesis 1:31"},
+    {q:"What did God do on the seventh day?", o:["He rested","He went shopping","He played football"], r:"Genesis 2:2"},
+    {q:"Who was the first man?", o:["Adam","Noah","David"], r:"Genesis 2:20"},
+    {q:"Who was the first woman?", o:["Eve","Mary","Ruth"], r:"Genesis 3:20"},
+    {q:"What was the name of God's beautiful garden?", o:["Eden","Egypt","Bethlehem"], r:"Genesis 2:8"},
+    {q:"Who gave names to all the animals?", o:["Adam","Eve","Noah"], r:"Genesis 2:19-20"},
+    {q:"Which animal talked to Eve?", o:["A snake","A dog","A cat"], r:"Genesis 3:1"},
+    {q:"Who did God tell to build a big boat?", o:["Noah","Adam","Jonah"], r:"Genesis 6:13-14"},
+    {q:"What was Noah's big boat called?", o:["The ark","The bus","The castle"], r:"Genesis 6:14"},
+    {q:"How did the animals come into the ark?", o:["Two by two","One big crowd","They didn't come"], r:"Genesis 7:9"},
+    {q:"What fell from the sky for 40 days and 40 nights?", o:["Rain","Snow","Sweets"], r:"Genesis 7:12"},
+    {q:"Which bird brought Noah a leaf?", o:["A dove","A duck","A parrot"], r:"Genesis 8:11"},
+    {q:"What did God put in the sky as a promise?", o:["A rainbow","A kite","A balloon"], r:"Genesis 9:13"},
+    {q:"God told Abraham to look up and count the… what?", o:["Stars","Trees","Fish"], r:"Genesis 15:5"},
+    {q:"What was the name of Abraham and Sarah's baby boy?", o:["Isaac","Joseph","Moses"], r:"Genesis 21:3"}
+  ]
+};
+/*QUIZ_DATA_END*/
+
+const KEY = "jonathan-bible-quiz-day-" + QUIZ.date;
+const link = ref => "https://www.biblegateway.com/passage/?search=" + encodeURIComponent(ref) + "&version=ESV";
+
+// Seeded shuffle so options stay in the same order if he reopens the page
+function rng(seed){ return () => (seed = (seed * 9301 + 49297) % 233280) / 233280; }
+const rand = rng(QUIZ.day * 7919);
+const items = QUIZ.questions.map(x => {
+  const opts = x.o.map((t, i) => ({t, right: i === 0}));
+  for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+  return {q: x.q, ref: x.r, opts};
+});
+
+let state = {i: 0, answers: []}; // answers[i] = index of option chosen
+async function load(){
+  try { const r = await window.storage.get(KEY, false); if (r && r.value) state = JSON.parse(r.value); } catch(e) {}
+  render();
+}
+async function save(){ try { await window.storage.set(KEY, JSON.stringify(state), false); } catch(e) {} }
+
+const total = items.length;
+const correctCount = () => state.answers.filter((a, i) => a != null && items[i].opts[a].right).length;
+
+function speak(text){
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 0.9; speechSynthesis.speak(u); } catch(e) {}
+}
+
+function header(){
+  document.getElementById("day").textContent = "Day " + QUIZ.day + " · " + new Date(QUIZ.date + "T00:00").toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"});
+  document.getElementById("topic").textContent = QUIZ.topic;
+  const answered = state.answers.filter(a => a != null).length;
+  document.getElementById("count").textContent = answered + " of " + total + " answered";
+  document.getElementById("score").textContent = "★ " + correctCount();
+  document.getElementById("fill").style.width = (answered / total * 100) + "%";
+}
+
+function render(){
+  header();
+  const stage = document.getElementById("stage");
+  if (state.i >= total) return renderDone(stage);
+  const it = items[state.i], chosen = state.answers[state.i];
+  stage.innerHTML = `<div class="card">
+    <p class="qnum">Question ${state.i + 1}</p>
+    <p class="q">${it.q}</p>
+    <div class="opts">${it.opts.map((o, k) => `<button class="opt" data-k="${k}">${o.t}</button>`).join("")}</div>
+    <div id="fb"></div>
+    <div class="row">
+      <button class="speak" id="say">🔊 Read it to me</button>
+      <button class="btn" id="next" hidden>${state.i + 1 === total ? "See my score" : "Next question"}</button>
+    </div></div>`;
+  stage.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => choose(+b.dataset.k)));
+  document.getElementById("say").addEventListener("click", () => speak(it.q + ". " + it.opts.map(o => o.t).join(". Or, ")));
+  document.getElementById("next").addEventListener("click", () => { state.i++; save(); render(); window.scrollTo({top:0}); });
+  if (chosen != null) showResult(chosen);
+}
+
+function choose(k){
+  if (state.answers[state.i] != null) return;
+  state.answers[state.i] = k; save(); header(); showResult(k);
+}
+
+function showResult(k){
+  const it = items[state.i], right = it.opts.findIndex(o => o.right);
+  document.querySelectorAll(".opt").forEach((b, n) => {
+    b.disabled = true;
+    if (n === right) b.classList.add("right");
+    if (n === k && n !== right) b.classList.add("wrong");
+  });
+  const fb = document.getElementById("fb");
+  if (k === right) {
+    fb.innerHTML = `<div class="feedback good">★ Well done! That's right.</div>`;
+  } else {
+    fb.innerHTML = `<div class="feedback bad"><b>Not quite.</b> The right answer is <b>${it.opts[right].t}</b>.<br>
+      Let's read it in the Bible:<br><a class="ref" href="${link(it.ref)}" target="_blank" rel="noopener">📖 ${it.ref}</a></div>`;
+  }
+  document.getElementById("next").hidden = false;
+  speak(k === right ? "Well done! That's right." : "Not quite. The right answer is " + it.opts[right].t + ".");
+}
+
+function renderDone(stage){
+  const misses = items.map((it, i) => ({it, a: state.answers[i]})).filter(x => x.a == null || !x.it.opts[x.a].right);
+  const c = correctCount();
+  stage.innerHTML = `<div class="card done">
+    <h2>You got ${c} out of ${total} stars!</h2>
+    <p>${c === total ? "Amazing! Every single one right." : c >= Math.ceil(total*0.8) ? "Great work! You really know your Bible." : "Good try! Read the verses below and try again tomorrow."}</p>
+    ${misses.length ? `<p><b>Verses to read again:</b></p><ul>${misses.map(x =>
+      `<li>${x.it.q.replace(/<[^>]+>/g,"")}<br>Answer: ${x.it.opts.find(o => o.right).t}. <a href="${link(x.it.ref)}" target="_blank" rel="noopener">${x.it.ref}</a></li>`).join("")}</ul>` : ""}
+    <div class="row"><button class="btn" id="again">Try today's quiz again</button></div></div>`;
+  document.getElementById("again").addEventListener("click", () => { state = {i: 0, answers: []}; save(); render(); });
+}
+
+load();
+</script>
