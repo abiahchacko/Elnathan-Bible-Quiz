@@ -13,6 +13,8 @@ if (!window.storage) window.storage = {
   get: async k => { const v = localStorage.getItem(k); return v == null ? null : {key:k, value:v}; },
   set: async (k, v) => { localStorage.setItem(k, v); return {key:k, value:v}; }
 };`);
+  const km = page.match(/const KEY = "([^"]+)" \+ QUIZ\.date/), dm = page.match(/date: "(\d{4}-\d{2}-\d{2})"/);
+  const doneKey = km && dm ? km[1] + dm[1] + "-done" : "";
   const salt = c.getRandomValues(new Uint8Array(16)), iv = c.getRandomValues(new Uint8Array(12));
   const base = await c.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
   const key = await c.subtle.deriveKey({name:'PBKDF2', salt, iterations: ITER, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt']);
@@ -31,9 +33,10 @@ h1{font-size:1.7rem;margin:0 0 4px;color:var(--accent)}p{margin:0 0 16px;color:v
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pad button{font:inherit;font-size:1.8rem;font-weight:800;padding:14px 0;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .pad button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.done{display:none;margin:0 0 16px;padding:10px 14px;border-radius:14px;background:#E3F4EA;color:#2F8F5B;font-weight:800;font-size:1.1rem}@media (prefers-color-scheme:dark){.done{background:#1E3A2B;color:#6FD39B}}
 .msg{min-height:1.5em;margin-top:14px;font-weight:800;color:var(--bad)}
 </style></head><body><div class="box">
-<h1>${esc(name)}'s Bible Quiz</h1><p>Type your secret number</p>
+<h1>${esc(name)}'s Bible Quiz</h1><div class="done" id="done" role="status"></div><p>Type your secret number</p>
 <div class="dots" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
 <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-x="del" aria-label="Delete">⌫</button><button data-n="0">0</button><span></span></div>
 <div class="msg" id="msg" role="status"></div></div>
@@ -57,6 +60,7 @@ document.querySelector(".pad").addEventListener("click",async e=>{
   if(pin.length>=4)return;pin+=b.dataset.n;dots();document.getElementById("msg").textContent="";
   if(pin.length===4){if(!(await tryPin(pin))){document.getElementById("msg").textContent="That's not your number. Try again!";pin="";setTimeout(dots,300)}}
 });
+try{const r=JSON.parse(localStorage.getItem(${JSON.stringify(doneKey)})||"null");if(r){const d=document.getElementById("done");d.textContent="✅ You finished this quiz! Best score: "+r.score+" of "+r.total+" ★";d.style.display="block";}}catch(e){}
 (async()=>{let p=null;try{p=sessionStorage.getItem(SK)}catch(e){}if(p)await tryPin(p)})();
 </script></body></html>`;
   fs.writeFileSync(out, shell);
