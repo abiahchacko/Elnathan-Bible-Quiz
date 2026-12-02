@@ -13,6 +13,11 @@ if (!window.storage) window.storage = {
   get: async k => { const v = localStorage.getItem(k); return v == null ? null : {key:k, value:v}; },
   set: async (k, v) => { localStorage.setItem(k, v); return {key:k, value:v}; }
 };`);
+  // Optional per-child report: REPORT_URL, REPORT_TOKEN and REPORT_CHILD (the child's folder) turn on the emailed report.
+  if (process.env.REPORT_URL) {
+    const rep = {url: process.env.REPORT_URL, token: process.env.REPORT_TOKEN || "", child: process.env.REPORT_CHILD || ""};
+    page = page.replace("/*REPORT*/null/*END*/", "/*REPORT*/" + JSON.stringify(rep) + "/*END*/");
+  }
   const km = page.match(/const KEY = "([^"]+)" \+ QUIZ\.date/), dm = page.match(/date: "(\d{4}-\d{2}-\d{2})"/);
   const doneKey = km && dm ? km[1] + dm[1] + "-done" : "";
   const salt = c.getRandomValues(new Uint8Array(16)), iv = c.getRandomValues(new Uint8Array(12));
