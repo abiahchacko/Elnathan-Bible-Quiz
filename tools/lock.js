@@ -18,6 +18,24 @@ if (!window.storage) window.storage = {
     const rep = {url: process.env.REPORT_URL, token: process.env.REPORT_TOKEN || "", child: process.env.REPORT_CHILD || ""};
     page = page.replace("/*REPORT*/null/*END*/", "/*REPORT*/" + JSON.stringify(rep) + "/*END*/");
   }
+  // Optional score report to Todoist: SCORE_URL, SCORE_KEY and SCORE_CHILD (the child's folder).
+  // Every finished attempt sends the latest score; the relay writes it on the Todoist task and ticks it off.
+  if (process.env.SCORE_URL) {
+    const sc = {url: process.env.SCORE_URL, key: process.env.SCORE_KEY || "", child: process.env.SCORE_CHILD || ""};
+    const dayM = page.match(/day:\s*(\d+)/), totM = page.match(/\{\s*q:/g);
+    sc.day = dayM ? +dayM[1] : 0; sc.total = totM ? totM.length : 0;
+    page = page.replace('<script>', `<script>
+(function(){const SC=${JSON.stringify(sc)};let last="";
+function send(score,total){total=total||SC.total;if(score==null||!SC.url)return;const sig=score+"/"+total+"@"+Date.now();if(sig.slice(0,sig.indexOf("@"))===last&&Date.now()-(window.__scT||0)<5000)return;last=sig.slice(0,sig.indexOf("@"));window.__scT=Date.now();
+const body=JSON.stringify({key:SC.key,child:SC.child,day:SC.day,score:+score,total:+total});
+try{if(navigator.sendBeacon&&navigator.sendBeacon(SC.url,new Blob([body],{type:"text/plain"})))return}catch(e){}
+try{fetch(SC.url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body})}catch(e){}}
+window.quizDone=send;
+function pick(o,ks){for(const k of ks)if(o&&typeof o[k]==="number")return o[k];}
+const orig=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){orig.apply(this,arguments);
+try{if(/-done$/.test(k)){const o=JSON.parse(v);const s=pick(o,["score","right","correct","stars","s"]);if(s!=null)send(s,pick(o,["total","count","n","of"]));}}catch(e){}};
+})();`);
+  }
   const km = page.match(/const KEY = "([^"]+)" \+ QUIZ\.date/), dm = page.match(/date: "(\d{4}-\d{2}-\d{2})"/);
   const doneKey = km && dm ? km[1] + dm[1] + "-done" : "";
   const salt = c.getRandomValues(new Uint8Array(16)), iv = c.getRandomValues(new Uint8Array(12));
