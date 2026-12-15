@@ -103,7 +103,7 @@ const PAPA = "elijahzm92@gmail.com";
 const SOUNDS = [
  {g:"ch", ex:"chip", e:"🍟", tip:"Lips forward, a short sneeze: ch!", words:"ch-i-p ch-i-n ch-o-p m-u-ch r-i-ch l-u-n-ch", title:"Chip the Chick", story:"Chip the chick has a red cap. Chip can chop a chip. Chip and Mum had lunch. Chip had a big bag of chips. Chip had so much!"},
  {g:"sh", ex:"ship", e:"🚢", tip:"Finger on your lips: shhh!", words:"sh-i-p sh-o-p sh-e-d f-i-sh c-a-sh r-u-sh", title:"Josh and the Ship", story:"Josh has a ship. The ship is in the shed. Josh and his dad rush to the shop. Josh gets a fish and a shell. Shh! The fish is in the ship."},
- {g:"th", ex:"moth", e:"🦋", tip:"Pop your tongue out a little: th!", words:"th-i-n th-i-ck m-o-th b-a-th th-i-s th-a-t th-e-n w-i-th", title:"Seth the Moth", story:"This is Seth the moth. Seth is thin. Seth sat on the bath. Then Seth got wet! Seth went up with a big flap."},
+ {g:"th", ex:"moth", e:"🦋", tip:"Pop your tongue out a little: th! It has a quiet th (moth) and a buzzy th (this).",alt:{ex:"this",clip:"s3v"}, words:"th-i-n th-i-ck m-o-th b-a-th th-i-s th-a-t th-e-n w-i-th", title:"Seth the Moth", story:"This is Seth the moth. Seth is thin. Seth sat on the bath. Then Seth got wet! Seth went up with a big flap."},
  {g:"ng", ex:"ring", e:"💍", tip:"Hum it at the back of your nose: ng.", words:"r-i-ng s-i-ng k-i-ng l-o-ng b-a-ng s-o-ng w-i-ng", title:"The King's Song", story:"The king had a long song. The king can sing and sing. Ding dong! A bell rang. The king got a ring. Bang! The king fell. The king still sang."},
  {g:"nk", ex:"pink", e:"🐷", tip:"ng then a little k: nk!", words:"p-i-nk s-i-nk b-a-nk w-i-nk j-u-nk h-o-nk th-i-nk", title:"Hank the Duck", story:"Hank the duck is pink. Hank sits in the sink. Honk! Honk! Hank can wink. Hank had a drink. I think Hank is fun!"},
  {g:"ai", ex:"rain", e:"🌧️", tip:"Two letters, one sound: ai, like snail in the rain.", words:"r-ai-n t-ai-l w-ai-t s-n-ai-l p-ai-n-t t-r-ai-n", title:"The Snail and the Train", story:"A snail sat in the rain. The snail had a long wait for the train. The snail got on the train. The snail had a wet tail. \"Wait for me!\" said the snail."},
@@ -150,7 +150,8 @@ function say(text,opts={}){
 
 // ---------- Recorded pure sounds (sounds/s<N>.mp3 for each target sound, sounds/l_<letters>.mp3 for the rest) ----------
 const clipCache={};
-function clipFor(s,g){return g===s.g?`sounds/s${s.id}.mp3`:`sounds/l_${g}.mp3`}
+const BUZZY_TH=new Set(["this","that","then","with","the","them","than","they"]);
+function clipFor(s,g,word){if(g==="th"&&BUZZY_TH.has(word))return "sounds/s3v.mp3";return g===s.g?`sounds/s${s.id}.mp3`:`sounds/l_${g}.mp3`}
 function playClip(src){
   return new Promise(res=>{
     if("speechSynthesis" in window)speechSynthesis.cancel();
@@ -197,11 +198,11 @@ function soundPage(s){
 function meet(s){
   return `<div class="card big"><div class="e">${s.e}</div><button class="g" data-clip="s" style="background:none;border:none;padding:0" aria-label="Hear the sound ${s.g}">${s.g}</button>
   <div class="say">/${s.g}/ as in <b>${s.ex}</b></div><p class="hint">${esc(s.tip)}</p>
-  <div class="row"><button class="btn" data-clip="s">🔊 Hear the sound</button></div>
+  <div class="row"><button class="btn" data-clip="s">🔊 Hear the sound${s.alt?` (${s.ex})`:""}</button>${s.alt?`<button class="btn" data-clip="${s.alt.clip}">🔊 Hear the sound (${s.alt.ex})</button>`:""}</div>
   <p class="hint">Say the sound 3 times with Papa or Mama, then tap Next.</p>
   <div class="row"><button class="btn alt" data-mark="meet" data-next="words">I can say it! Next →</button></div></div>`;
 }
-function gsHtml(parts,g,id){return `<span class="gs" ${id?`id="${id}"`:""}>${parts.map(p=>`<span class="${p.length>1?"multi":""}${p===g?" t":""}" data-g="${p}" role="button" tabindex="0" aria-label="Hear ${p}">${p}</span>`).join("")}</span>`}
+function gsHtml(parts,g,id){return `<span class="gs" data-word="${parts.join("")}" ${id?`id="${id}"`:""}>${parts.map(p=>`<span class="${p.length>1?"multi":""}${p===g?" t":""}" data-g="${p}" role="button" tabindex="0" aria-label="Hear ${p}">${p}</span>`).join("")}</span>`}
 function wordsView(s){
   return `<div class="card"><p class="h2">Read the words</p><p class="hint">Tap a letter to hear its sound. Say each sound, then blend. <b>👆 Blend</b> says the sounds and then the word.</p>
   <div class="words">${s.list.map((w,i)=>`<div class="word" id="wc${i}">${gsHtml(w,s.g,"gs"+i)}
@@ -320,8 +321,8 @@ function render(){
 document.addEventListener("click",e=>{
   const b=e.target.closest("button,[data-i],[data-g]");if(!b)return;
   const s=view.name==="sound"?SOUNDS[view.id-1]:null;
-  if(b.dataset.clip){playClip(`sounds/s${s.id}.mp3`);return}
-  if(b.dataset.g){b.classList.add("lit");playClip(clipFor(s,b.dataset.g)).then(()=>b.classList.remove("lit"));return}
+  if(b.dataset.clip){playClip(b.dataset.clip==="s"?`sounds/s${s.id}.mp3`:`sounds/${b.dataset.clip}.mp3`);return}
+  if(b.dataset.g){b.classList.add("lit");playClip(clipFor(s,b.dataset.g,(b.parentElement.dataset.word||""))).then(()=>b.classList.remove("lit"));return}
   if(b.dataset.go){Q=null;go({name:"sound",id:+b.dataset.go,step:"meet"});return}
   if(b.hasAttribute("data-home")){go({name:"hub"});return}
   if(b.dataset.step){if(b.dataset.step==="quiz")Q=null;go({name:"sound",id:s.id,step:b.dataset.step});
@@ -346,7 +347,7 @@ async function blend(s,i){
   spans.forEach(x=>x.classList.remove("lit"));
   for(const sp of spans){ // say each sound in turn
     if(run!==blending||!box.isConnected)return;
-    sp.classList.add("lit");await playClip(clipFor(s,sp.dataset.g));
+    sp.classList.add("lit");await playClip(clipFor(s,sp.dataset.g,join(s.list[i])));
     await new Promise(r=>setTimeout(r,250));sp.classList.remove("lit");
   }
   if(run!==blending||!box.isConnected)return;
@@ -358,7 +359,7 @@ let finding=false;
 function startFind(s){finding=true;found=new Set();$("#counter").hidden=false;$("#fc").textContent="0";
   document.querySelectorAll("#story .w").forEach(w=>w.classList.remove("found"));say("Find it! Tap every word with the same sound as "+s.ex)}
 function storyTap(s,w){
-  say(w.dataset.word);
+  const NAT={the:"thuh",a:"uh"};say(NAT[w.dataset.word]||w.dataset.word);
   if(!finding)return;
   if(w.dataset.t==="1"){if(!found.has(w.dataset.i)){found.add(w.dataset.i);w.classList.add("found")}
     const need=document.querySelectorAll('#story .w[data-t="1"]').length;$("#fc").textContent=found.size;
@@ -373,11 +374,16 @@ async function readAll(s){
   if(reading){reading=0;speechSynthesis.cancel();document.querySelectorAll("#story .w").forEach(x=>x.classList.remove("reading"));if(btn)btn.textContent="🐢 Read it to me slowly";return}
   const run=reading=Date.now();if(btn)btn.textContent="⏹ Stop";
   const spans=[...document.querySelectorAll("#story .w")];
-  for(const sp of spans){
-    if(reading!==run||!sp.isConnected)return;
-    spans.forEach(x=>x.classList.remove("reading"));sp.classList.add("reading");
-    await sayWait(sp.dataset.word||sp.textContent,0.7);
-    await new Promise(r=>setTimeout(r,/[.!?]["']?$/.test(sp.textContent)?1100:450));
+  const SMALL=new Set(["the","a","an","to","of","in","on","at","is","for","with","my","and"]);
+  const chunks=[];
+  for(let i=0;i<spans.length;i++){const c=[spans[i]];
+    while(SMALL.has(c[c.length-1].dataset.word)&&!/[.!?,]["']?$/.test(c[c.length-1].textContent)&&i+1<spans.length)c.push(spans[++i]);
+    chunks.push(c)}
+  for(const c of chunks){
+    if(reading!==run||!c[0].isConnected)return;
+    spans.forEach(x=>x.classList.remove("reading"));c.forEach(x=>x.classList.add("reading"));
+    await sayWait(c.map(x=>x.textContent.replace(/["“”]/g,"")).join(" "),0.7);
+    await new Promise(r=>setTimeout(r,/[.!?]["']?$/.test(c[c.length-1].textContent)?1100:450));
   }
   if(reading!==run)return;reading=0;spans.forEach(x=>x.classList.remove("reading"));if(btn)btn.textContent="🐢 Read it to me slowly";
 }
