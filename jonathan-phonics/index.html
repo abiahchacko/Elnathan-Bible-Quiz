@@ -80,6 +80,7 @@ header.top h1{font-size:1.6rem;margin:0;color:var(--accent);flex:1}
 .qword .gap{display:inline-block;min-width:1.6em;border-bottom:5px solid var(--accent);margin:0 3px}
 .opts{display:grid;gap:10px;margin-top:14px}
 .opt{border:3px solid var(--line);background:var(--bg);border-radius:18px;padding:14px;font-size:1.6rem;font-weight:900}
+.opt.reading-opt{border-color:var(--accent2);background:var(--soft2)}
 .opt.right{border-color:var(--good);background:var(--goodbg);color:var(--good)}
 .opt.wrong{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
 .fb{min-height:1.6em;text-align:center;font-weight:900;font-size:1.2rem;margin-top:12px}
@@ -163,7 +164,7 @@ function playClip(src){
 
 // ---------- Router ----------
 let view={name:"hub"};
-function go(v){view=v;reading=0;blending++;speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();render();window.scrollTo(0,0);
+function go(v){view=v;reading=0;blending++;qReading++;speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();render();window.scrollTo(0,0);
   const h=v.name==="hub"?"":"#s="+v.id+(v.step?"&step="+v.step:"");if(location.hash!==h)history.replaceState(null,"",h||location.pathname)}
 function fromHash(){const m=location.hash.match(/s=(\d+)(?:&step=(\w+))?/);if(m&&SOUNDS[m[1]-1])view={name:"sound",id:+m[1],step:m[2]||"meet"};else view={name:"hub"}}
 window.addEventListener("hashchange",()=>{fromHash();render()});
@@ -250,10 +251,30 @@ function quizView(s){
   let mid="";
   if(q.type==="hear")mid=`<div class="row"><button class="btn" id="hearq">🔊 Hear it again</button></div>`;
   if(q.type==="gap")mid=`<div class="qword">${q.parts.map(p=>p===null?`<span class="gap">&nbsp;</span>`:esc(p)).join("")}</div>`;
+  mid=`<div class="row" style="margin-top:6px"><button class="btn ghost" id="readq">🐢 Read to me</button></div>`+mid;
   return `<div class="card"><div class="qtop"><span>Question ${Q.i+1} of ${Q.qs.length}</span><span>⭐ ${Q.score}</span></div>
   <p class="qq">${q.prompt}</p>${mid}
   <div class="opts">${q.opts.map(o=>`<button class="opt" data-opt="${esc(o)}">${esc(o)}</button>`).join("")}</div>
   <div class="fb" id="fb" role="status"></div></div>`;
+}
+// Read the question and then each answer slowly, lighting up each answer as it is read.
+// Sounds (like "ai") are played from the recorded clips; words are spoken by the tablet's voice.
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+function soundClip(g){const s=SOUNDS.find(x=>x.g===g);return s?`sounds/s${s.id}.mp3`:`sounds/l_${g}.mp3`}
+let qReading=0;
+async function readQuestion(s){
+  const run=++qReading,q=Q.qs[Q.i],idx=Q.i,btns=[...document.querySelectorAll(".opt")];
+  const alive=()=>run===qReading&&Q&&Q.i===idx&&!Q.locked;
+  btns.forEach(b=>b.classList.remove("reading-opt"));
+  if(q.type==="has"){await sayWait("Which word has",0.7);if(!alive())return;await playClip(`sounds/s${s.id}.mp3`)}
+  else if(q.type==="hear"){await sayWait("Listen. Tap the word you hear.",0.7);if(!alive())return;await pause(300);await sayWait(q.speak,0.6)}
+  else await sayWait("Which sound is missing?",0.7);
+  for(const b of btns){
+    if(!alive())return;await pause(500);if(!alive())return;
+    b.classList.add("reading-opt");
+    if(q.type==="gap")await playClip(soundClip(b.dataset.opt));else await sayWait(b.dataset.opt,0.6);
+    await pause(250);b.classList.remove("reading-opt");
+  }
 }
 function starsFor(score,total){return score===total?3:score>=total-2?2:score>0?1:0}
 function quizDone(s){
@@ -268,7 +289,8 @@ function quizDone(s){
   <div class="row"><button class="btn ghost" id="again">🔁 Try again</button>${nx?`<button class="btn alt" data-go="${nx.id}">Next sound: ${nx.g} →</button>`:`<button class="btn alt" data-home>All sounds</button>`}</div></div>`;
 }
 function answer(btn){
-  if(Q.locked)return;const q=Q.qs[Q.i],val=btn.dataset.opt,fb=$("#fb");
+  if(Q.locked)return;qReading++;const q=Q.qs[Q.i],val=btn.dataset.opt,fb=$("#fb");
+  document.querySelectorAll(".opt").forEach(b=>b.classList.remove("reading-opt"));
   Q.locked=true;
   document.querySelectorAll(".opt").forEach(b=>{if(b.dataset.opt===q.answer)b.classList.add("right")});
   if(val===q.answer){Q.score++;fb.className="fb good";fb.textContent=["Yes! 🎉","Super! ⭐","Brilliant! 👏","Great reading! 🌟"][Math.floor(Math.random()*4)];say(q.word||q.answer)}
@@ -313,7 +335,8 @@ document.addEventListener("click",e=>{
   if(b.id==="findmode"){startFind(s);return}
   if(b.dataset.i!=null){storyTap(s,b);return}
   if(b.dataset.opt!=null){answer(b);return}
-  if(b.id==="hearq"){say(Q.qs[Q.i].speak);return}
+  if(b.id==="hearq"){qReading++;say(Q.qs[Q.i].speak);return}
+  if(b.id==="readq"){readQuestion(s);return}
   if(b.id==="again"){Q=null;render();setTimeout(()=>{if(Q.qs[0].type==="hear")say(Q.qs[0].speak)},300);return}
   if(b.id==="mail"){mailReport(s);return}
 });
