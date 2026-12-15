@@ -147,9 +147,23 @@ function say(text,opts={}){
   speechSynthesis.speak(u);return u;
 }
 
+// ---------- Recorded pure sounds (sounds/s<N>.mp3 for each target sound, sounds/l_<letters>.mp3 for the rest) ----------
+const clipCache={};
+function clipFor(s,g){return g===s.g?`sounds/s${s.id}.mp3`:`sounds/l_${g}.mp3`}
+function playClip(src){
+  return new Promise(res=>{
+    if("speechSynthesis" in window)speechSynthesis.cancel();
+    const a=clipCache[src]||(clipCache[src]=new Audio(src));
+    try{a.pause();a.currentTime=0}catch(e){}
+    let done=false;const fin=()=>{if(!done){done=true;res()}};
+    a.onended=fin;a.onerror=fin;setTimeout(fin,1500);
+    const p=a.play();if(p&&p.catch)p.catch(fin);
+  });
+}
+
 // ---------- Router ----------
 let view={name:"hub"};
-function go(v){view=v;speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();render();window.scrollTo(0,0);
+function go(v){view=v;reading=0;blending++;speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();render();window.scrollTo(0,0);
   const h=v.name==="hub"?"":"#s="+v.id+(v.step?"&step="+v.step:"");if(location.hash!==h)history.replaceState(null,"",h||location.pathname)}
 function fromHash(){const m=location.hash.match(/s=(\d+)(?:&step=(\w+))?/);if(m&&SOUNDS[m[1]-1])view={name:"sound",id:+m[1],step:m[2]||"meet"};else view={name:"hub"}}
 window.addEventListener("hashchange",()=>{fromHash();render()});
@@ -180,15 +194,15 @@ function soundPage(s){
   <nav class="steps">${tabs}</nav>${body}`;
 }
 function meet(s){
-  return `<div class="card big"><div class="e">${s.e}</div><div class="g">${s.g}</div>
+  return `<div class="card big"><div class="e">${s.e}</div><button class="g" data-clip="s" style="background:none;border:none;padding:0" aria-label="Hear the sound ${s.g}">${s.g}</button>
   <div class="say">/${s.g}/ as in <b>${s.ex}</b></div><p class="hint">${esc(s.tip)}</p>
-  <div class="row"><button class="btn" data-say="${s.ex}">🔊 Hear "${s.ex}"</button></div>
+  <div class="row"><button class="btn" data-clip="s">🔊 Hear the sound</button></div>
   <p class="hint">Say the sound 3 times with Papa or Mama, then tap Next.</p>
   <div class="row"><button class="btn alt" data-mark="meet" data-next="words">I can say it! Next →</button></div></div>`;
 }
-function gsHtml(parts,g,id){return `<span class="gs" ${id?`id="${id}"`:""}>${parts.map(p=>`<span class="${p.length>1?"multi":""}${p===g?" t":""}">${p}</span>`).join("")}</span>`}
+function gsHtml(parts,g,id){return `<span class="gs" ${id?`id="${id}"`:""}>${parts.map(p=>`<span class="${p.length>1?"multi":""}${p===g?" t":""}" data-g="${p}" role="button" tabindex="0" aria-label="Hear ${p}">${p}</span>`).join("")}</span>`}
 function wordsView(s){
-  return `<div class="card"><p class="h2">Read the words</p><p class="hint">Touch each dot or line and say the sound, then blend. Tap 🔊 to check.</p>
+  return `<div class="card"><p class="h2">Read the words</p><p class="hint">Tap a letter to hear its sound. Say each sound, then blend. <b>👆 Blend</b> says the sounds and then the word.</p>
   <div class="words">${s.list.map((w,i)=>`<div class="word" id="wc${i}">${gsHtml(w,s.g,"gs"+i)}
    <div class="tiny"><button data-blend="${i}">👆 Blend</button><button data-sayw="${i}">🔊</button></div></div>`).join("")}</div>
   <div class="row"><button class="btn alt" data-mark="words" data-next="story">I read them all! Next →</button></div></div>`;
@@ -207,7 +221,7 @@ function storyView(s){
   const need=toks.filter(t=>t.has).length;
   return `<div class="card hidecol" id="storycard"><p class="h2">📚 ${esc(s.title)}</p>
   <p class="hint">Read the story. Tap a word you are stuck on to hear it.<br>Then play <b>Find it</b>: tap every word with <b style="color:var(--accent)">${s.g}</b>.</p>
-  <div class="row"><button class="btn ghost" id="readall">🔊 Read it to me</button><button class="btn" id="findmode">🔍 Find it</button></div>
+  <div class="row"><button class="btn ghost" id="readall">🐢 Read it to me slowly</button><button class="btn" id="findmode">🔍 Find it</button></div>
   <p class="story" id="story">${html}</p>
   <div class="counter" id="counter" hidden>Found <span id="fc">0</span> of ${need}</div>
   <div class="row"><button class="btn alt" data-mark="story" data-next="quiz" id="tonext">Next: Quiz →</button></div></div>`;
@@ -282,8 +296,10 @@ function render(){
   app.innerHTML=soundPage(s);
 }
 document.addEventListener("click",e=>{
-  const b=e.target.closest("button,[data-i]");if(!b)return;
+  const b=e.target.closest("button,[data-i],[data-g]");if(!b)return;
   const s=view.name==="sound"?SOUNDS[view.id-1]:null;
+  if(b.dataset.clip){playClip(`sounds/s${s.id}.mp3`);return}
+  if(b.dataset.g){b.classList.add("lit");playClip(clipFor(s,b.dataset.g)).then(()=>b.classList.remove("lit"));return}
   if(b.dataset.go){Q=null;go({name:"sound",id:+b.dataset.go,step:"meet"});return}
   if(b.hasAttribute("data-home")){go({name:"hub"});return}
   if(b.dataset.step){if(b.dataset.step==="quiz")Q=null;go({name:"sound",id:s.id,step:b.dataset.step});
@@ -301,11 +317,19 @@ document.addEventListener("click",e=>{
   if(b.id==="again"){Q=null;render();setTimeout(()=>{if(Q.qs[0].type==="hear")say(Q.qs[0].speak)},300);return}
   if(b.id==="mail"){mailReport(s);return}
 });
-function blend(s,i){
-  const box=$("#gs"+i);if(!box)return;const spans=[...box.children];let k=0;
+let blending=0;
+async function blend(s,i){
+  const box=$("#gs"+i);if(!box)return;const spans=[...box.children];const run=++blending;
   spans.forEach(x=>x.classList.remove("lit"));
-  const tick=()=>{if(!box.isConnected)return;if(k>0)spans[k-1].classList.remove("lit");if(k<spans.length){spans[k].classList.add("lit");k++;setTimeout(tick,650)}else{spans.forEach(x=>x.classList.add("lit"));say(join(s.list[i]));setTimeout(()=>spans.forEach(x=>x.classList.remove("lit")),1200);const wc=$("#wc"+i);if(wc)wc.classList.add("heard")}};
-  tick();
+  for(const sp of spans){ // say each sound in turn
+    if(run!==blending||!box.isConnected)return;
+    sp.classList.add("lit");await playClip(clipFor(s,sp.dataset.g));
+    await new Promise(r=>setTimeout(r,250));sp.classList.remove("lit");
+  }
+  if(run!==blending||!box.isConnected)return;
+  spans.forEach(x=>x.classList.add("lit"));say(join(s.list[i])); // then the whole word
+  setTimeout(()=>spans.forEach(x=>x.classList.remove("lit")),1200);
+  const wc=$("#wc"+i);if(wc)wc.classList.add("heard");
 }
 let finding=false;
 function startFind(s){finding=true;found=new Set();$("#counter").hidden=false;$("#fc").textContent="0";
@@ -318,13 +342,21 @@ function storyTap(s,w){
     if(found.size===need){finding=false;$("#counter").textContent="You found them all! 🎉";confetti();rec(s.id).steps.story=true;save(P)}}
   else{w.classList.remove("nope");void w.offsetWidth;w.classList.add("nope")}
 }
-function readAll(s){
+// Slow reading: one word at a time, highlighted, with a pause after each word and a longer one after each sentence.
+let reading=0;
+function sayWait(text,rate){return new Promise(res=>{const u=say(text,{rate,onend:res});if(!u)return res();setTimeout(res,4000);u.onerror=res})}
+async function readAll(s){
+  const btn=$("#readall");
+  if(reading){reading=0;speechSynthesis.cancel();document.querySelectorAll("#story .w").forEach(x=>x.classList.remove("reading"));if(btn)btn.textContent="🐢 Read it to me slowly";return}
+  const run=reading=Date.now();if(btn)btn.textContent="⏹ Stop";
   const spans=[...document.querySelectorAll("#story .w")];
-  // map character offsets in the story text to word spans
-  let pos=0;const starts=[];const text=s.story;
-  spans.forEach(sp=>{const t=sp.textContent;const at=text.indexOf(t,pos);starts.push(at);pos=at+t.length});
-  const clear=()=>spans.forEach(x=>x.classList.remove("reading"));
-  say(text,{rate:0.75,onboundary:ev=>{if(ev.name&&ev.name!=="word")return;clear();let idx=0;for(let i=0;i<starts.length;i++)if(starts[i]<=ev.charIndex)idx=i;spans[idx]&&spans[idx].classList.add("reading")},onend:clear});
+  for(const sp of spans){
+    if(reading!==run||!sp.isConnected)return;
+    spans.forEach(x=>x.classList.remove("reading"));sp.classList.add("reading");
+    await sayWait(sp.dataset.word||sp.textContent,0.7);
+    await new Promise(r=>setTimeout(r,/[.!?]["']?$/.test(sp.textContent)?1100:450));
+  }
+  if(reading!==run)return;reading=0;spans.forEach(x=>x.classList.remove("reading"));if(btn)btn.textContent="🐢 Read it to me slowly";
 }
 fromHash();render();
 </script>
