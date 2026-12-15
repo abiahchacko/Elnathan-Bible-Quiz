@@ -199,7 +199,7 @@ function meet(s){
   return `<div class="card big"><div class="e">${s.e}</div><button class="g" data-clip="s" style="background:none;border:none;padding:0" aria-label="Hear the sound ${s.g}">${s.g}</button>
   <div class="say">/${s.g}/ as in <b>${s.ex}</b></div><p class="hint">${esc(s.tip)}</p>
   <div class="row"><button class="btn" data-clip="s">🔊 Hear the sound${s.alt?` (${s.ex})`:""}</button>${s.alt?`<button class="btn" data-clip="${s.alt.clip}">🔊 Hear the sound (${s.alt.ex})</button>`:""}</div>
-  <p class="hint">Say the sound 3 times with Papa or Mama, then tap Next.</p>
+  <p class="hint">Say the sound 3 times with Dada or Mama, then tap Next.</p>
   <div class="row"><button class="btn alt" data-mark="meet" data-next="words">I can say it! Next →</button></div></div>`;
 }
 function gsHtml(parts,g,id){return `<span class="gs" data-word="${parts.join("")}" ${id?`id="${id}"`:""}>${parts.map(p=>`<span class="${p.length>1?"multi":""}${p===g?" t":""}" data-g="${p}" role="button" tabindex="0" aria-label="Hear ${p}">${p}</span>`).join("")}</span>`}
@@ -286,7 +286,7 @@ function quizDone(s){
   <div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div>
   <p class="say" style="font-size:1.3rem;font-weight:800">${Q.score} out of ${total} right</p>
   ${Q.misses.length?`<p class="hint">Let's practise: ${Q.misses.map(m=>`<b>${esc(m.word)}</b>`).join(", ")}</p>`:""}
-  <div class="row"><button class="btn" id="mail">📧 Send my report to Papa</button></div>
+  <div class="row"><button class="btn" id="mail">📧 Send my report to Dada</button></div>
   <div class="row"><button class="btn ghost" id="again">🔁 Try again</button>${nx?`<button class="btn alt" data-go="${nx.id}">Next sound: ${nx.g} →</button>`:`<button class="btn alt" data-home>All sounds</button>`}</div></div>`;
 }
 function answer(btn){
@@ -300,7 +300,7 @@ function answer(btn){
 }
 function mailReport(s){
   const total=Q.qs.length;
-  let body=`Hi Papa,\n\nI did phonics Sound ${s.id}: ${s.g} (as in ${s.ex}).\nScore: ${Q.score} out of ${total}\nStars: ${"★".repeat(starsFor(Q.score,total))}\n`;
+  let body=`Hi Dada,\n\nI did phonics Sound ${s.id}: ${s.g} (as in ${s.ex}).\nScore: ${Q.score} out of ${total}\nStars: ${"★".repeat(starsFor(Q.score,total))}\n`;
   if(Q.misses.length){body+="\nI need to practise:\n";Q.misses.forEach(m=>body+=`- ${m.word} (I picked ${m.picked})\n`)}else body+="\nI got every one right! 🎉\n";
   body+=`\nLove,\n${NAME}`;
   location.href=`mailto:${PAPA}?subject=${encodeURIComponent(`${NAME}'s Phonics – ${s.g}: ${Q.score}/${total}`)}&body=${encodeURIComponent(body)}`;
