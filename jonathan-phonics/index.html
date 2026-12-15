@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jonathan's Phonics</title>
+<style>
+:root{--bg:#FFF8EC;--card:#fff;--ink:#2A2440;--muted:#6F6785;--line:#F0E3CC;--accent:#E2672B;--accent2:#1F8A84;--soft:#FFE9D6;--soft2:#DDF3F1;--good:#2F8F5B;--goodbg:#E3F4EA;--bad:#C2453D;--badbg:#FBE6E4;--star:#F5B400}
+@media (prefers-color-scheme:dark){:root{--bg:#1B1826;--card:#262236;--ink:#F3EFFA;--muted:#B7AFCB;--line:#3A3450;--accent:#FF9A5E;--accent2:#5FD0C8;--soft:#3A2A22;--soft2:#1E3533;--good:#6FD39B;--goodbg:#1E3A2B;--bad:#F08A80;--badbg:#3E2422}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded","Nunito","Trebuchet MS",system-ui,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+header.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+header.top h1{font-size:1.6rem;margin:0;color:var(--accent);flex:1}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.back{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:800;font-size:1.05rem}
+/* Hub */
+.intro{color:var(--muted);font-size:1.1rem;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:14px 10px 12px;text-align:center;position:relative}
+.tile .n{position:absolute;top:8px;left:12px;font-size:.85rem;font-weight:800;color:var(--muted)}
+.tile .g{font-size:2.6rem;font-weight:900;color:var(--accent);line-height:1.1}
+.tile .e{font-size:1.9rem}
+.tile .w{color:var(--muted);font-weight:700}
+.tile .st{font-size:1.1rem;letter-spacing:2px;margin-top:4px;color:var(--star)}
+.tile.next{border-color:var(--accent);box-shadow:0 0 0 4px var(--soft)}
+.tile.next::after{content:"Next!";position:absolute;top:-10px;right:10px;background:var(--accent);color:#fff;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:900}
+.tile.done{border-color:var(--accent2)}
+.bar{height:16px;background:var(--line);border-radius:999px;overflow:hidden;margin:6px 0 18px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--star));width:0;transition:width .4s}
+/* Steps */
+.steps{display:flex;gap:6px;margin:0 0 14px}
+.steps button{flex:1;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 4px;font-weight:800;font-size:.95rem;color:var(--muted)}
+.steps button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.steps button.ok{border-color:var(--accent2);color:var(--accent2)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:20px 18px}
+.big{text-align:center}
+.big .g{font-size:6.5rem;font-weight:900;color:var(--accent);line-height:1}
+.big .e{font-size:4rem;margin:8px 0}
+.big .say{font-size:1.4rem;font-weight:800;margin:6px 0 2px}
+.hint{color:var(--muted);font-size:1.05rem;margin:6px 0 0}
+.btn{border:none;background:var(--accent);color:#fff;border-radius:18px;padding:14px 22px;font-weight:900;font-size:1.2rem;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.btn.alt{background:var(--accent2)}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.h2{font-size:1.3rem;font-weight:900;margin:0 0 4px}
+/* Word cards with sound buttons */
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.word{background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:14px 6px 10px;text-align:center}
+.word.heard{border-color:var(--accent2)}
+.gs{display:inline-flex;gap:3px;font-size:2rem;font-weight:900;letter-spacing:.5px}
+.gs span{display:inline-flex;flex-direction:column;align-items:center;padding:0 2px;border-radius:8px;transition:background .2s}
+.gs span::after{content:"";margin-top:4px;width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.gs span.multi::after{width:100%;height:5px;border-radius:3px}
+.gs span.t{color:var(--accent)}
+.gs span.t::after{background:var(--accent)}
+.gs span.lit{background:var(--soft2)}
+.word .tiny{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.word .tiny button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:5px 10px;font-weight:800;font-size:.95rem}
+/* Story */
+.story{font-size:1.55rem;line-height:2.1;margin:12px 0 0}
+.story .w{border-radius:8px;padding:2px 3px;cursor:pointer}
+.story .w.t{color:var(--accent);font-weight:900}
+.story .w.found{background:var(--soft);outline:2px solid var(--accent)}
+.story .w.reading{background:var(--soft2)}
+.story .w.nope{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.counter{font-weight:900;font-size:1.15rem;margin-top:10px;text-align:center}
+.hidecol .story .w.t{color:inherit;font-weight:inherit}
+.hidecol .story .w.t.found{color:var(--accent);font-weight:900}
+/* Quiz */
+.qtop{display:flex;justify-content:space-between;color:var(--muted);font-weight:800;margin-bottom:8px}
+.qq{font-size:1.45rem;font-weight:900;text-align:center;margin:8px 0 4px}
+.qword{font-size:2.6rem;font-weight:900;text-align:center;letter-spacing:2px;margin:6px 0}
+.qword .gap{display:inline-block;min-width:1.6em;border-bottom:5px solid var(--accent);margin:0 3px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{border:3px solid var(--line);background:var(--bg);border-radius:18px;padding:14px;font-size:1.6rem;font-weight:900}
+.opt.right{border-color:var(--good);background:var(--goodbg);color:var(--good)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fb{min-height:1.6em;text-align:center;font-weight:900;font-size:1.2rem;margin-top:12px}
+.fb.good{color:var(--good)}.fb.bad{color:var(--bad)}
+.stars{font-size:3rem;letter-spacing:6px;color:var(--star);text-align:center;margin:8px 0}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.muted{color:var(--muted)}
+.center{text-align:center}
+@media (max-width:420px){.big .g{font-size:5rem}.story{font-size:1.35rem}.gs{font-size:1.7rem}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+// ---------- Data: Phase 3 sounds, words split into sounds, and a story for each ----------
+const NAME = "Jonathan";
+const PAPA = "elijahzm92@gmail.com";
+const SOUNDS = [
+ {g:"ch", ex:"chip", e:"🍟", tip:"Lips forward, a short sneeze: ch!", words:"ch-i-p ch-i-n ch-o-p m-u-ch r-i-ch l-u-n-ch", title:"Chip the Chick", story:"Chip the chick has a red cap. Chip can chop a chip. Chip and Mum had lunch. Chip had a big bag of chips. Chip had so much!"},
+ {g:"sh", ex:"ship", e:"🚢", tip:"Finger on your lips: shhh!", words:"sh-i-p sh-o-p sh-e-d f-i-sh c-a-sh r-u-sh", title:"Josh and the Ship", story:"Josh has a ship. The ship is in the shed. Josh and his dad rush to the shop. Josh gets a fish and a shell. Shh! The fish is in the ship."},
+ {g:"th", ex:"moth", e:"🦋", tip:"Pop your tongue out a little: th!", words:"th-i-n th-i-ck m-o-th b-a-th th-i-s th-a-t th-e-n w-i-th", title:"Seth the Moth", story:"This is Seth the moth. Seth is thin. Seth sat on the bath. Then Seth got wet! Seth went up with a big flap."},
+ {g:"ng", ex:"ring", e:"💍", tip:"Hum it at the back of your nose: ng.", words:"r-i-ng s-i-ng k-i-ng l-o-ng b-a-ng s-o-ng w-i-ng", title:"The King's Song", story:"The king had a long song. The king can sing and sing. Ding dong! A bell rang. The king got a ring. Bang! The king fell. The king still sang."},
+ {g:"nk", ex:"pink", e:"🐷", tip:"ng then a little k: nk!", words:"p-i-nk s-i-nk b-a-nk w-i-nk j-u-nk h-o-nk th-i-nk", title:"Hank the Duck", story:"Hank the duck is pink. Hank sits in the sink. Honk! Honk! Hank can wink. Hank had a drink. I think Hank is fun!"},
+ {g:"ai", ex:"rain", e:"🌧️", tip:"Two letters, one sound: ai, like snail in the rain.", words:"r-ai-n t-ai-l w-ai-t s-n-ai-l p-ai-n-t t-r-ai-n", title:"The Snail and the Train", story:"A snail sat in the rain. The snail had a long wait for the train. The snail got on the train. The snail had a wet tail. \"Wait for me!\" said the snail."},
+ {g:"ee", ex:"bee", e:"🐝", tip:"Big smile: ee, what can you see?", words:"s-ee b-ee t-r-ee f-ee-t sh-ee-p g-r-ee-n", title:"The Bee and the Sheep", story:"I can see a bee in the green tree. The bee sees a sheep. The sheep has wet feet. Buzz! The bee and the sheep go to sleep."},
+ {g:"igh", ex:"night", e:"🌙", tip:"Three letters, one sound: igh, it's night!", words:"n-igh-t l-igh-t h-igh r-igh-t b-r-igh-t s-igh", title:"The Night Light", story:"At night I see a light. It is high and bright. Is it a star? It might be! I sigh. Good night, light."},
+ {g:"oa", ex:"goat", e:"🐐", tip:"Round mouth: oa, goat in a boat.", words:"b-oa-t g-oa-t c-oa-t r-oa-d s-oa-p t-oa-s-t", title:"The Goat in the Boat", story:"A goat had a red coat. The goat got in a boat. The boat went fast. The goat had toast on the boat. Then the goat had a soak with soap."},
+ {g:"oo", ex:"moon", e:"🌕", tip:"Long oo: look at the moon!", words:"m-oo-n z-oo f-oo-d r-oo-m s-p-oo-n b-oo-t", title:"At the Zoo", story:"We went to the zoo at noon. A seal had food on a spoon. A goose went zoom! I got mud on my boot. Then we went to my room."},
+ {g:"oo", ex:"book", e:"📖", tip:"Short oo: look at a book!", words:"b-oo-k l-oo-k c-oo-k f-oo-t w-oo-d g-oo-d", title:"Dad the Cook", story:"Look! Dad is a good cook. Dad cooks in the wood. I sit on a log with my book. I put my foot up. Look at the cook!"},
+ {g:"ar", ex:"car", e:"🚗", tip:"Open wide like at the doctor: ar!", words:"c-ar s-t-ar p-ar-k f-ar-m j-ar sh-ar-k", title:"Mark and the Star", story:"Mark has a red car. Mark and his dad go to the park. Mark sees a star in the dark. Mark gets a jar. Is it a star in the jar? No, it is a spark!"},
+ {g:"or", ex:"fork", e:"🍴", tip:"Shut the door: or!", words:"f-or-k c-or-n h-or-n s-t-or-m sh-or-t s-p-or-t", title:"Norm the Horse", story:"Norm the horse has a short tail. Norm sits in the corn. A storm! The horn goes toot. Norm runs to the barn. Norm has corn on a fork."},
+ {g:"ur", ex:"burger", e:"🍔", tip:"Nurse with a purse: ur!", words:"f-ur t-ur-n b-ur-n h-ur-t s-ur-f c-ur-l", title:"Kurt the Cat", story:"Kurt the cat has soft fur. Kurt can curl up in a ball. Turn, Kurt, turn! Kurt did not get hurt. Kurt is a good cat."},
+ {g:"ow", ex:"cow", e:"🐄", tip:"Ow! Brown cow!", words:"c-ow n-ow d-ow-n t-ow-n ow-l f-r-ow-n", title:"The Brown Cow", story:"A brown cow went to town. The cow sat down. An owl said, \"How now, brown cow?\" The cow had a frown. Now the cow is in town!"},
+ {g:"oi", ex:"coin", e:"🪙", tip:"Toil in the soil: oi!", words:"c-oi-n s-oi-l b-oi-l p-oi-n-t j-oi-n oi-l", title:"The Coin in the Soil", story:"I dig in the soil. I find a coin! I point at the coin. Dad and I join hands. We put the coin in a tin."},
+ {g:"ear", ex:"ear", e:"👂", tip:"Hear with your ear: ear!", words:"ear h-ear n-ear d-ear b-ear-d y-ear", title:"The Bug in the Beard", story:"Dad has a long beard. A bug is near Dad's ear. Can you hear it? Oh dear! The bug sits in the beard. Dad has fun with the bug."},
+ {g:"air", ex:"chair", e:"🪑", tip:"Don't sit on my chair: air!", words:"h-air ch-air p-air f-air s-t-air-s", title:"At the Fair", story:"I sit on a chair at the fair. I have a red bow in my hair. I get a pair of socks. I run up the stairs. It is a fun fair!"},
+ {g:"er", ex:"hammer", e:"🔨", tip:"Better letter: er!", words:"h-er l-e-tt-er l-a-dd-er d-i-nn-er s-u-mm-er h-a-mm-er", title:"Her Dad's Hammer", story:"Her dad has a hammer and a ladder. Her dad gets up the ladder. Bang, bang! Then it is dinner. She gets a letter from her sister."}
+].map((s,i)=>({...s,id:i+1,list:s.words.split(" ").map(w=>w.split("-"))}));
+const TRICKY = new Set(["said"]); // has the letters but not the sound
+
+// ---------- Helpers ----------
+const $ = (s,el=document)=>el.querySelector(s);
+const esc = t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick = (a,n)=>shuffle(a).slice(0,n);
+const join = l=>l.join("");
+const KEY = "jonathan-phonics-v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+let P = load(); // {id:{stars, steps:{meet,words,story}}}
+const rec = id=>(P[id]=P[id]||{stars:0,steps:{}});
+
+// ---------- Speech (tablet's built-in voice) ----------
+let voice=null;
+function pickVoice(){const v=speechSynthesis.getVoices();voice=v.find(x=>/en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(text,opts={}){
+  if(!("speechSynthesis" in window))return null;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  if(voice)u.voice=voice;u.lang=voice?voice.lang:"en-GB";u.rate=opts.rate||0.8;u.pitch=1.05;
+  if(opts.onboundary)u.onboundary=opts.onboundary;if(opts.onend)u.onend=opts.onend;
+  speechSynthesis.speak(u);return u;
+}
+
+// ---------- Router ----------
+let view={name:"hub"};
+function go(v){view=v;speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();render();window.scrollTo(0,0);
+  const h=v.name==="hub"?"":"#s="+v.id+(v.step?"&step="+v.step:"");if(location.hash!==h)history.replaceState(null,"",h||location.pathname)}
+function fromHash(){const m=location.hash.match(/s=(\d+)(?:&step=(\w+))?/);if(m&&SOUNDS[m[1]-1])view={name:"sound",id:+m[1],step:m[2]||"meet"};else view={name:"hub"}}
+window.addEventListener("hashchange",()=>{fromHash();render()});
+
+function totalStars(){return SOUNDS.reduce((a,s)=>a+((P[s.id]||{}).stars||0),0)}
+function nextId(){const s=SOUNDS.find(s=>!((P[s.id]||{}).stars));return s?s.id:null}
+
+// ---------- Hub ----------
+function hub(){
+  const t=totalStars(),max=SOUNDS.length*3,nx=nextId();
+  return `<header class="top"><h1>🔤 ${NAME}'s Phonics</h1><span class="pill">⭐ ${t}</span></header>
+  <p class="intro">Pick a sound. Hear it, read the words, read the story, then win stars in the quiz!</p>
+  <div class="bar" aria-label="Progress"><i style="width:${Math.round(t/max*100)}%"></i></div>
+  <div class="grid">${SOUNDS.map(s=>{const st=(P[s.id]||{}).stars||0;
+    return `<button class="tile${s.id===nx?" next":""}${st?" done":""}" data-go="${s.id}" aria-label="Sound ${s.id}: ${s.g} as in ${s.ex}">
+    <span class="n">${s.id}</span><div class="e">${s.e}</div><div class="g">${s.g}</div><div class="w">${s.ex}</div>
+    <div class="st">${"★".repeat(st)}${"☆".repeat(3-st)}</div></button>`}).join("")}</div>`;
+}
+
+// ---------- Sound page ----------
+const STEPS=[["meet","1 Hear"],["words","2 Words"],["story","3 Story"],["quiz","4 Quiz"]];
+function soundPage(s){
+  const r=rec(s.id),step=view.step||"meet";
+  const tabs=STEPS.map(([k,l])=>`<button class="${k===step?"on":""}${(r.steps[k]||(k==="quiz"&&r.stars))&&k!==step?" ok":""}" data-step="${k}">${l}</button>`).join("");
+  let body="";
+  if(step==="meet")body=meet(s);else if(step==="words")body=wordsView(s);else if(step==="story")body=storyView(s);else body=quizView(s);
+  return `<header class="top"><button class="back" data-home>← Sounds</button><h1>Sound ${s.id}: ${s.g}</h1><span class="pill">${"★".repeat(r.stars)}${"☆".repeat(3-r.stars)}</span></header>
+  <nav class="steps">${tabs}</nav>${body}`;
+}
+function meet(s){
+  return `<div class="card big"><div class="e">${s.e}</div><div class="g">${s.g}</div>
+  <div class="say">/${s.g}/ as in <b>${s.ex}</b></div><p class="hint">${esc(s.tip)}</p>
+  <div class="row"><button class="btn" data-say="${s.ex}">🔊 Hear "${s.ex}"</button></div>
+  <p class="hint">Say the sound 3 times with Papa or Mama, then tap Next.</p>
+  <div class="row"><button class="btn alt" data-mark="meet" data-next="words">I can say it! Next →</button></div></div>`;
+}
+function gsHtml(parts,g,id){return `<span class="gs" ${id?`id="${id}"`:""}>${parts.map(p=>`<span class="${p.length>1?"multi":""}${p===g?" t":""}">${p}</span>`).join("")}</span>`}
+function wordsView(s){
+  return `<div class="card"><p class="h2">Read the words</p><p class="hint">Touch each dot or line and say the sound, then blend. Tap 🔊 to check.</p>
+  <div class="words">${s.list.map((w,i)=>`<div class="word" id="wc${i}">${gsHtml(w,s.g,"gs"+i)}
+   <div class="tiny"><button data-blend="${i}">👆 Blend</button><button data-sayw="${i}">🔊</button></div></div>`).join("")}</div>
+  <div class="row"><button class="btn alt" data-mark="words" data-next="story">I read them all! Next →</button></div></div>`;
+}
+function storyTokens(s){
+  return s.story.split(/(\s+)/).map(tok=>{
+    if(/^\s+$/.test(tok))return {sp:tok};
+    const bare=tok.replace(/[^A-Za-z']/g,"").toLowerCase().replace(/'s$/,"");
+    const has=bare.includes(s.g)&&!TRICKY.has(bare);
+    return {tok,bare,has};
+  });
+}
+function storyView(s){
+  const toks=storyTokens(s);let n=0;
+  const html=toks.map(t=>t.sp?t.sp:`<span class="w${t.has?" t":""}" data-i="${n++}" data-t="${t.has?1:0}" data-word="${esc(t.bare)}">${esc(t.tok)}</span>`).join("");
+  const need=toks.filter(t=>t.has).length;
+  return `<div class="card hidecol" id="storycard"><p class="h2">📚 ${esc(s.title)}</p>
+  <p class="hint">Read the story. Tap a word you are stuck on to hear it.<br>Then play <b>Find it</b>: tap every word with <b style="color:var(--accent)">${s.g}</b>.</p>
+  <div class="row"><button class="btn ghost" id="readall">🔊 Read it to me</button><button class="btn" id="findmode">🔍 Find it</button></div>
+  <p class="story" id="story">${html}</p>
+  <div class="counter" id="counter" hidden>Found <span id="fc">0</span> of ${need}</div>
+  <div class="row"><button class="btn alt" data-mark="story" data-next="quiz" id="tonext">Next: Quiz →</button></div></div>`;
+}
+
+// ---------- Quiz ----------
+let Q=null;
+function others(s){ // words from other sounds that do NOT contain this sound's letters
+  return SOUNDS.filter(o=>o.id!==s.id).flatMap(o=>o.list).filter(w=>!w.includes(s.g)&&!join(w).includes(s.g));
+}
+function buildQuiz(s){
+  const qs=[],mine=s.list,oth=others(s);
+  const gOpts=[...new Set(SOUNDS.map(o=>o.g))].filter(g=>g!==s.g);
+  // 1) Which word has the sound? x2
+  pick(mine,2).forEach(w=>qs.push({type:"has",prompt:`Which word has <b>${s.g}</b>?`,answer:join(w),opts:shuffle([join(w),...pick(oth,2).map(join)])}));
+  // 2) Listen and tap the word you hear x2
+  pick(mine,2).forEach(w=>{const sameSound=mine.filter(x=>x!==w);const d=[...pick(sameSound,1),...pick(oth,1)].map(join);qs.push({type:"hear",prompt:"🔊 Listen! Tap the word you hear.",speak:join(w),answer:join(w),opts:shuffle([join(w),...d])})});
+  // 3) Missing sound x2
+  pick(mine,2).forEach(w=>{const parts=w.map(p=>p===s.g?null:p);qs.push({type:"gap",prompt:"Which sound is missing?",parts,word:join(w),answer:s.g,opts:shuffle([s.g,...pick(gOpts,2)])})});
+  return shuffle(qs);
+}
+function quizView(s){
+  if(!Q||Q.id!==s.id)Q={id:s.id,qs:buildQuiz(s),i:0,score:0,misses:[],locked:false};
+  if(Q.i>=Q.qs.length)return quizDone(s);
+  const q=Q.qs[Q.i];
+  let mid="";
+  if(q.type==="hear")mid=`<div class="row"><button class="btn" id="hearq">🔊 Hear it again</button></div>`;
+  if(q.type==="gap")mid=`<div class="qword">${q.parts.map(p=>p===null?`<span class="gap">&nbsp;</span>`:esc(p)).join("")}</div>`;
+  return `<div class="card"><div class="qtop"><span>Question ${Q.i+1} of ${Q.qs.length}</span><span>⭐ ${Q.score}</span></div>
+  <p class="qq">${q.prompt}</p>${mid}
+  <div class="opts">${q.opts.map(o=>`<button class="opt" data-opt="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+  <div class="fb" id="fb" role="status"></div></div>`;
+}
+function starsFor(score,total){return score===total?3:score>=total-2?2:score>0?1:0}
+function quizDone(s){
+  const total=Q.qs.length,st=starsFor(Q.score,total),r=rec(s.id);
+  if(!Q.saved){Q.saved=true;r.steps.quiz=true;if(st>r.stars)r.stars=st;r.last={score:Q.score,total,at:new Date().toISOString()};save(P);if(st===3)confetti()}
+  const nx=SOUNDS[s.id];
+  return `<div class="card center"><p class="h2">${st===3?"Amazing, "+NAME+"! 🎉":st===2?"Well done! 👏":"Good try! 💪"}</p>
+  <div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div>
+  <p class="say" style="font-size:1.3rem;font-weight:800">${Q.score} out of ${total} right</p>
+  ${Q.misses.length?`<p class="hint">Let's practise: ${Q.misses.map(m=>`<b>${esc(m.word)}</b>`).join(", ")}</p>`:""}
+  <div class="row"><button class="btn" id="mail">📧 Send my report to Papa</button></div>
+  <div class="row"><button class="btn ghost" id="again">🔁 Try again</button>${nx?`<button class="btn alt" data-go="${nx.id}">Next sound: ${nx.g} →</button>`:`<button class="btn alt" data-home>All sounds</button>`}</div></div>`;
+}
+function answer(btn){
+  if(Q.locked)return;const q=Q.qs[Q.i],val=btn.dataset.opt,fb=$("#fb");
+  Q.locked=true;
+  document.querySelectorAll(".opt").forEach(b=>{if(b.dataset.opt===q.answer)b.classList.add("right")});
+  if(val===q.answer){Q.score++;fb.className="fb good";fb.textContent=["Yes! 🎉","Super! ⭐","Brilliant! 👏","Great reading! 🌟"][Math.floor(Math.random()*4)];say(q.word||q.answer)}
+  else{btn.classList.add("wrong");fb.className="fb bad";fb.textContent="Oops! The answer is "+q.answer+".";Q.misses.push({word:q.word||q.answer,picked:val,prompt:q.prompt.replace(/<[^>]+>/g,"")});say(q.word||q.answer)}
+  setTimeout(()=>{Q.i++;Q.locked=false;render();if(Q.i<Q.qs.length&&Q.qs[Q.i].type==="hear")setTimeout(()=>say(Q.qs[Q.i].speak),300)},1500);
+}
+function mailReport(s){
+  const total=Q.qs.length;
+  let body=`Hi Papa,\n\nI did phonics Sound ${s.id}: ${s.g} (as in ${s.ex}).\nScore: ${Q.score} out of ${total}\nStars: ${"★".repeat(starsFor(Q.score,total))}\n`;
+  if(Q.misses.length){body+="\nI need to practise:\n";Q.misses.forEach(m=>body+=`- ${m.word} (I picked ${m.picked})\n`)}else body+="\nI got every one right! 🎉\n";
+  body+=`\nLove,\n${NAME}`;
+  location.href=`mailto:${PAPA}?subject=${encodeURIComponent(`${NAME}'s Phonics – ${s.g}: ${Q.score}/${total}`)}&body=${encodeURIComponent(body)}`;
+}
+function confetti(){const c=document.createElement("div");c.className="confetti";const cols=["#E2672B","#1F8A84","#F5B400","#C2453D","#7B5CC9"];
+  for(let i=0;i<60;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"vw";p.style.background=cols[i%5];p.style.animationDelay=Math.random()*.6+"s";c.appendChild(p)}
+  document.body.appendChild(c);setTimeout(()=>c.remove(),2800)}
+
+// ---------- Render + events ----------
+let found=new Set();
+function render(){
+  const app=$("#app");
+  if(view.name==="hub"){app.innerHTML=hub();return}
+  const s=SOUNDS[view.id-1];if(view.step!=="story")found=new Set();
+  if(view.step!=="quiz")Q=null;
+  app.innerHTML=soundPage(s);
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,[data-i]");if(!b)return;
+  const s=view.name==="sound"?SOUNDS[view.id-1]:null;
+  if(b.dataset.go){Q=null;go({name:"sound",id:+b.dataset.go,step:"meet"});return}
+  if(b.hasAttribute("data-home")){go({name:"hub"});return}
+  if(b.dataset.step){if(b.dataset.step==="quiz")Q=null;go({name:"sound",id:s.id,step:b.dataset.step});
+    if(b.dataset.step==="quiz")setTimeout(()=>{if(Q&&Q.qs[0].type==="hear")say(Q.qs[0].speak)},300);return}
+  if(b.dataset.say){say(b.dataset.say);return}
+  if(b.dataset.mark){rec(s.id).steps[b.dataset.mark]=true;save(P);Q=null;go({name:"sound",id:s.id,step:b.dataset.next});
+    if(b.dataset.next==="quiz")setTimeout(()=>{if(Q&&Q.qs[0].type==="hear")say(Q.qs[0].speak)},400);return}
+  if(b.dataset.sayw!=null){const i=+b.dataset.sayw;say(join(s.list[i]));$("#wc"+i).classList.add("heard");return}
+  if(b.dataset.blend!=null){blend(s,+b.dataset.blend);return}
+  if(b.id==="readall"){readAll(s);return}
+  if(b.id==="findmode"){startFind(s);return}
+  if(b.dataset.i!=null){storyTap(s,b);return}
+  if(b.dataset.opt!=null){answer(b);return}
+  if(b.id==="hearq"){say(Q.qs[Q.i].speak);return}
+  if(b.id==="again"){Q=null;render();setTimeout(()=>{if(Q.qs[0].type==="hear")say(Q.qs[0].speak)},300);return}
+  if(b.id==="mail"){mailReport(s);return}
+});
+function blend(s,i){
+  const box=$("#gs"+i);if(!box)return;const spans=[...box.children];let k=0;
+  spans.forEach(x=>x.classList.remove("lit"));
+  const tick=()=>{if(!box.isConnected)return;if(k>0)spans[k-1].classList.remove("lit");if(k<spans.length){spans[k].classList.add("lit");k++;setTimeout(tick,650)}else{spans.forEach(x=>x.classList.add("lit"));say(join(s.list[i]));setTimeout(()=>spans.forEach(x=>x.classList.remove("lit")),1200);const wc=$("#wc"+i);if(wc)wc.classList.add("heard")}};
+  tick();
+}
+let finding=false;
+function startFind(s){finding=true;found=new Set();$("#counter").hidden=false;$("#fc").textContent="0";
+  document.querySelectorAll("#story .w").forEach(w=>w.classList.remove("found"));say("Find it! Tap every word with the same sound as "+s.ex)}
+function storyTap(s,w){
+  say(w.dataset.word);
+  if(!finding)return;
+  if(w.dataset.t==="1"){if(!found.has(w.dataset.i)){found.add(w.dataset.i);w.classList.add("found")}
+    const need=document.querySelectorAll('#story .w[data-t="1"]').length;$("#fc").textContent=found.size;
+    if(found.size===need){finding=false;$("#counter").textContent="You found them all! 🎉";confetti();rec(s.id).steps.story=true;save(P)}}
+  else{w.classList.remove("nope");void w.offsetWidth;w.classList.add("nope")}
+}
+function readAll(s){
+  const spans=[...document.querySelectorAll("#story .w")];
+  // map character offsets in the story text to word spans
+  let pos=0;const starts=[];const text=s.story;
+  spans.forEach(sp=>{const t=sp.textContent;const at=text.indexOf(t,pos);starts.push(at);pos=at+t.length});
+  const clear=()=>spans.forEach(x=>x.classList.remove("reading"));
+  say(text,{rate:0.75,onboundary:ev=>{if(ev.name&&ev.name!=="word")return;clear();let idx=0;for(let i=0;i<starts.length;i++)if(starts[i]<=ev.charIndex)idx=i;spans[idx]&&spans[idx].classList.add("reading")},onend:clear});
+}
+fromHash();render();
+</script>
+</body>
+</html>
