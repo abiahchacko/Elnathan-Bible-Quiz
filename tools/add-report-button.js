@@ -1,7 +1,7 @@
 // Usage: node tools/add-report-button.js <quiz.html> [email]
-// Adds a "📧 Send my report to Papa" button to the finished-quiz screen of an UNLOCKED quiz page
+// Adds a "📧 Send my report to Dada" button to the finished-quiz screen of an UNLOCKED quiz page
 // (run it before tools/lock.js). The button opens the child's email app with the score and the
-// questions they got wrong, addressed to Papa. Default address: elijahzm92@gmail.com.
+// questions they got wrong, addressed to Dada. Default address: elijahzm92@gmail.com.
 const fs = require('fs');
 const [file, email = 'elijahzm92@gmail.com'] = process.argv.slice(2);
 if (!file) { console.error('usage: add-report-button.js quiz.html [email]'); process.exit(1); }
@@ -12,7 +12,7 @@ const fn = `function mailReport(c, misses){
   const who = (document.title || "Bible Quiz").replace(/'s Bible Quiz.*/, "");
   const head = (document.getElementById("day") || {}).textContent || "";
   const subject = who + "'s Bible Quiz – " + QUIZ.topic + ": " + c + "/" + total;
-  let body = "Hi Papa,\\n\\n" + (head ? head + "\\n" : "") + QUIZ.topic + "\\nScore: " + c + " out of " + total + " stars\\n";
+  let body = "Hi Dada,\\n\\n" + (head ? head + "\\n" : "") + QUIZ.topic + "\\nScore: " + c + " out of " + total + " stars\\n";
   if (misses.length) {
     body += "\\nI got these wrong:\\n";
     let shown = 0;
@@ -31,7 +31,7 @@ function renderDone(`;
 
 const steps = [
   ['function renderDone(', fn],
-  ['<div class="row"><button class="btn" id="again">', '<div class="row"><button class="btn" id="mail">📧 Send my report to Papa</button> <button class="btn" id="again">'],
+  ['<div class="row"><button class="btn" id="again">', '<div class="row"><button class="btn" id="mail">📧 Send my report to Dada</button> <button class="btn" id="again">'],
   ['  document.getElementById("again").addEventListener(', '  document.getElementById("mail").addEventListener("click", () => mailReport(c, misses));\n  document.getElementById("again").addEventListener('],
 ];
 for (const [a, b] of steps) {
