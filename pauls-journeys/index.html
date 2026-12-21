@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Paul's Missionary Journeys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --page:#F3EBDD; --ink:#2C2418; --muted:#6B5D48; --card:#FFFDF8; --line:#E1D3BC;
+  --sea:#BFDDEB; --sea-deep:#9CC9DD; --land:#E9D7B0; --land-edge:#CDB688;
+  --j1:#D9480F; --j2:#2B8A3E; --j3:#6741D9; --j4:#C2255C;
+  --go:#1D5E8C; --go-ink:#fff; --good:#2B8A3E; --good-bg:#E3F4E7; --bad:#C92A2A; --bad-bg:#FBE4E4;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --page:#1B1813; --ink:#F4ECDD; --muted:#BDAE95; --card:#26221B; --line:#3D362B;
+    --sea:#1F3A4A; --sea-deep:#183040; --land:#4A4130; --land-edge:#655940;
+    --j1:#FF8A4C; --j2:#5FD27A; --j3:#A88BFF; --j4:#FF6B9C;
+    --go:#7CC0F0; --go-ink:#10202C; --good:#6FD39B; --good-bg:#16382A; --bad:#FF8A80; --bad-bg:#43191A;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:500 18px/1.55 Nunito,"Trebuchet MS",sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+h1,h2,h3,.tab,.big{font-family:"Baloo 2","Trebuchet MS",sans-serif}
+header{padding:18px 4px 6px}
+header h1{font-size:clamp(32px,6vw,52px);line-height:1.02;margin:0;font-weight:800}
+header p{margin:8px 0 0;color:var(--muted);max-width:60ch}
+nav{position:sticky;top:0;z-index:5;background:var(--page);display:flex;gap:6px;padding:10px 0;overflow-x:auto}
+.tab{flex:0 0 auto;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 16px;font-size:18px;font-weight:800;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px 20px;margin:14px 0}
+h2{font-size:28px;margin:18px 0 6px;line-height:1.15}
+h3{font-size:22px;margin:0 0 4px;line-height:1.2}
+.ref{color:var(--muted);font-size:15px;font-weight:700}
+.verse{font-family:"Baloo 2",sans-serif;font-size:24px;line-height:1.3;margin:4px 0}
+.read{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 12px;font:700 15px Nunito,sans-serif;cursor:pointer;margin-left:6px;vertical-align:middle}
+.jgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.jcard{border-left:8px solid var(--c);}
+.jcard h3{color:var(--c)}
+ul.facts{margin:6px 0 0;padding-left:20px}
+/* Map */
+.mapbox{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px;margin-top:10px}
+.jbtns{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.jbtn{border:3px solid var(--c);background:transparent;color:var(--ink);border-radius:14px;padding:6px 12px;font:800 16px Nunito,sans-serif;cursor:pointer}
+.jbtn[aria-pressed="true"]{background:var(--c);color:#fff}
+svg#map{width:100%;height:auto;display:block;border-radius:14px;background:var(--sea)}
+.land{fill:var(--land);stroke:var(--land-edge);stroke-width:1.2;stroke-linejoin:round}
+.route{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.city{fill:var(--card);stroke:var(--ink);stroke-width:1.5}
+.city.here{fill:var(--ink)}
+.lbl{font:800 15px Nunito,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3px}
+.sea-lbl{font:700 italic 14px Nunito,sans-serif;fill:var(--sea-deep);letter-spacing:2px}
+@media (prefers-color-scheme:dark){.sea-lbl{fill:#4C7489}}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.go{background:var(--go);color:var(--go-ink);border:0;border-radius:999px;padding:10px 20px;font:800 18px "Baloo 2",sans-serif;cursor:pointer}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:8px 16px;font:800 16px Nunito,sans-serif;cursor:pointer}
+.stop{margin-top:10px;border-left:8px solid var(--c);min-height:120px}
+.stopnum{color:var(--muted);font-weight:800;font-size:15px}
+/* Videos */
+.vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.vid a{color:var(--go);font-weight:800}
+button:focus-visible,a:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Paul's Missionary Journeys</h1>
+  <p>For Elnathan and Jonathan. Read the story, follow Paul across the sea on the map, see who travelled with him and what happened in each place, then watch the videos.</p>
+</header>
+
+<nav role="tablist" aria-label="Sections">
+  <button class="tab" role="tab" data-t="story" aria-selected="true">📖 Story</button>
+  <button class="tab" role="tab" data-t="map" aria-selected="false">🗺️ Map</button>
+  <button class="tab" role="tab" data-t="each" aria-selected="false">🧭 Each journey</button>
+  <button class="tab" role="tab" data-t="watch" aria-selected="false">▶️ Watch</button>
+  
+</nav>
+
+<!-- STORY -->
+<section id="story" class="on">
+  <h2>Who was Paul?</h2>
+  <div class="card">
+    <p id="s1">Paul's first name was <b>Saul</b>. He grew up in a city called Tarsus and he studied God's law very hard. But at first Saul did not believe in Jesus. He even hurt the people who followed Jesus.</p>
+    <p id="s2">One day, on the road to Damascus, a bright light from heaven flashed around him. Jesus spoke to him: "Saul, Saul, why are you persecuting me?" Saul could not see for three days. Then God sent a man called Ananias to pray for him, and Saul could see again. Saul believed in Jesus and was baptized.</p>
+    <p id="s3">Jesus had a big job for him: to tell people in many countries, even people who were not Jewish, the good news that Jesus died for our sins and rose again. Saul became known as <b>Paul</b>, and he travelled thousands of kilometres by walking and by ship.</p>
+    <p class="ref">Acts 9:1–19; Acts 13:9 <button class="read" data-say="s1 s2 s3">🔊 Read to me</button></p>
+  </div>
+
+  <h2>Four big trips</h2>
+  <div class="jgrid">
+    <div class="card jcard" style="--c:var(--j1)">
+      <h3>Journey 1</h3><div class="ref">Acts 13–14 · about AD 46–48</div>
+      <ul class="facts"><li>With Paul: Barnabas and John Mark</li><li>Cyprus, then the hills of Galatia</li><li>A man who had never walked jumped up!</li></ul>
+    </div>
+    <div class="card jcard" style="--c:var(--j2)">
+      <h3>Journey 2</h3><div class="ref">Acts 15:36–18:22 · about AD 49–52</div>
+      <ul class="facts"><li>With Paul: Silas, Timothy and Luke</li><li>Across the sea into Europe</li><li>Singing in prison, then an earthquake!</li></ul>
+    </div>
+    <div class="card jcard" style="--c:var(--j3)">
+      <h3>Journey 3</h3><div class="ref">Acts 18:23–21:17 · about AD 53–57</div>
+      <ul class="facts"><li>With Paul: Timothy, Luke and others</li><li>Two years teaching in Ephesus</li><li>A boy fell from a window and lived</li><li>A sad goodbye at Miletus</li></ul>
+    </div>
+    <div class="card jcard" style="--c:var(--j4)">
+      <h3>Journey to Rome</h3><div class="ref">Acts 27–28 · about AD 59–60</div>
+      <ul class="facts"><li>With Paul: Luke and Aristarchus</li><li>Paul went as a prisoner</li><li>A huge storm and a shipwreck</li><li>A snake on Malta could not hurt him</li></ul>
+    </div>
+  </div>
+
+  <h2>What we learn</h2>
+  <div class="card">
+    <p id="l1"><b>The good news is for everyone.</b> Paul told Jews and non-Jews, rich and poor, sailors, soldiers and jailers. Jesus loves people from every nation.</p>
+    <p id="l2"><b>Paul never gave up.</b> He was laughed at, beaten, thrown in prison and shipwrecked, but he kept telling people about Jesus, because God was with him.</p>
+    <p id="l3"><b>God takes care of his people.</b> God opened prison doors, kept everyone alive in the storm and kept Paul safe from the snake.</p>
+    <p id="l4"><b>Paul wrote letters.</b> Many of the churches he started got letters from him, like Philippians, Ephesians and Corinthians. They are in our Bible today.</p>
+    <p class="ref"><button class="read" data-say="l1 l2 l3 l4">🔊 Read to me</button></p>
+  </div>
+
+  <h2>Memory verse</h2>
+  <div class="card">
+    <p class="verse" id="mv">"For I am not ashamed of the gospel, for it is the power of God for salvation to everyone who believes."</p>
+    <p class="ref">Romans 1:16 (ESV) <button class="read" data-say="mv">🔊 Read to me</button></p>
+  </div>
+  <div class="ctrls"><button class="go" data-goto="map">Next: follow Paul on the map</button></div>
+</section>
+
+<!-- MAP -->
+<section id="map">
+  <h2>Follow Paul on the map</h2>
+  <p>Pick a journey. Watch the line draw, then tap <b>Next stop</b> to hear what happened in each place.</p>
+  <div class="mapbox">
+    <div class="jbtns" id="jbtns"></div>
+    <svg id="map" viewBox="0 0 900 510" role="img" aria-label="Map of the Mediterranean Sea showing Paul's journeys">
+      <g id="lands"></g>
+      <text class="sea-lbl" x="330" y="420">MEDITERRANEAN SEA</text>
+      <g id="routeG"></g>
+      <g id="cityG"></g>
+      <g id="mover"><circle r="9" fill="var(--ink)"/><text y="5" text-anchor="middle" font-size="12">⛵</text></g>
+    </svg>
+    <div class="ctrls">
+      <button class="go" id="next">Next stop</button>
+      <button class="ghost" id="play">▶ Play the whole trip</button>
+      <button class="ghost" id="restart">Start again</button>
+    </div>
+    <div class="card stop" id="stop" aria-live="polite"></div>
+  </div>
+  <p class="ref">The map is drawn simply so it's easy to follow. Coastlines are not exact.</p>
+  <div class="ctrls"><button class="go" data-goto="each">Next: each journey step by step</button></div>
+</section>
+
+<!-- EACH JOURNEY -->
+<section id="each">
+  <h2>Each journey, step by step</h2>
+  <p>Every journey has its own map, the people who travelled with Paul, and what happened in each place.</p>
+  <div id="eachBox"></div>
+  <div class="ctrls"><button class="go" data-goto="watch">Next: watch the videos</button></div>
+</section>
+
+<!-- WATCH -->
+<section id="watch">
+  <h2>Watch</h2>
+  <p>Grown-ups: please watch with the boys. The YouTube buttons open a search on YouTube, so pick the video from the channel named.</p>
+  <div class="vids">
+    <div class="card vid">
+      <h3>Paul's missionary journeys</h3>
+      <p>An animated overview of Acts 13–20 from BibleProject, about 5 minutes. Best for Elnathan.</p>
+      <p><a href="https://bibleproject.com/explore/video/gospel-acts-3/" target="_blank" rel="noopener">Watch on BibleProject</a><br>
+      <a href="https://www.youtube.com/results?search_query=BibleProject+Paul%27s+Missionary+Journeys+Acts+13-20" target="_blank" rel="noopener">Find it on YouTube</a></p>
+    </div>
+    <div class="card vid">
+      <h3>Saul meets Jesus</h3>
+      <p>The bright light on the road to Damascus, as a short cartoon from Saddleback Kids.</p>
+      <p><a href="https://www.youtube.com/results?search_query=Saddleback+Kids+Saul+conversion+road+to+Damascus" target="_blank" rel="noopener">Find it on YouTube</a></p>
+    </div>
+    <div class="card vid">
+      <h3>Paul and Silas in prison</h3>
+      <p>Singing at midnight, the earthquake and the jailer who believed. Saddleback Kids, about 3 minutes. Great for Jonathan.</p>
+      <p><a href="https://www.youtube.com/results?search_query=Saddleback+Kids+Paul+and+Silas+in+prison" target="_blank" rel="noopener">Find it on YouTube</a></p>
+    </div>
+    <div class="card vid">
+      <h3>Paul's shipwreck</h3>
+      <p>The storm, the shipwreck and the snake on Malta, as a short kids' cartoon.</p>
+      <p><a href="https://www.youtube.com/results?search_query=Saddleback+Kids+Paul+shipwreck" target="_blank" rel="noopener">Find it on YouTube</a></p>
+    </div>
+    <div class="card vid">
+      <h3>Bound for Rome</h3>
+      <p>BibleProject's next episode, Acts 21–28: Paul's last journey to Rome.</p>
+      <p><a href="https://www.youtube.com/results?search_query=BibleProject+Bound+for+Rome+Acts+21-28" target="_blank" rel="noopener">Find it on YouTube</a></p>
+    </div>
+    <div class="card vid">
+      <h3>Animated maps of the journeys</h3>
+      <p>Map videos that trace each journey city by city.</p>
+      <p><a href="https://www.youtube.com/results?search_query=Paul%27s+missionary+journeys+animated+map+for+kids" target="_blank" rel="noopener">Find it on YouTube</a></p>
+    </div>
+  </div>
+  </section>
+
+</div>
+
+<script>
+/* ---------- Tabs ---------- */
+function show(t){
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", b.dataset.t===t));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on", s.id===t));
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(t==="map" && !cur) pickJourney(0);
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>show(b.dataset.t));
+document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>show(b.dataset.goto));
+
+/* ---------- Read aloud ---------- */
+function speak(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.rate=.88; speechSynthesis.speak(u);}catch(e){} }
+document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say.split(" ").map(id=>document.getElementById(id).textContent).join(" ")));
+
+/* ---------- Map ---------- */
+const W=900,H=510,L0=11,L1=37.5,T=42.5,B=30.5;
+const P=(lon,lat)=>[ (lon-L0)/(L1-L0)*W, (T-lat)/(T-B)*H ];
+const LAND=[
+ // Greece, Turkey, the Levant and Egypt as one coastline
+ [[18.5,42.5],[37.5,42.5],[37.5,30.5],[28.5,30.5],[29,30.9],[30,31.3],[31,31.5],[32.3,31.2],[33.2,31.1],[34.2,31.3],[34.5,31.6],[34.9,32.5],[35.2,33.3],[35.6,34.3],[35.9,34.9],[35.8,35.4],[35.9,36],[36.2,36.6],[35.6,36.6],[34.6,36.8],[33.6,36.2],[32.5,36.1],[31.5,36.6],[30.6,36.8],[30.5,36.3],[29.7,36.2],[29.1,36.6],[28.2,36.7],[27.6,37],[27.2,37.4],[27.3,37.9],[26.4,38.3],[26.8,38.7],[26.6,39.3],[26.1,40],[26.2,40.3],[26,40.7],[25,40.9],[24,40.7],[23.7,40.2],[22.9,40.6],[22.6,40.3],[22.6,39.6],[23.1,39.2],[22.9,38.9],[24,38.3],[23.9,37.7],[23.1,37.9],[23.2,37.4],[22.7,36.8],[22.5,36.4],[21.9,36.8],[21.6,37.5],[21.1,37.9],[21.4,38.3],[20.7,38.8],[20.2,39.6],[19.4,40.4],[19.4,41.8]],
+ // Italy
+ [[11,42.5],[11,42.3],[12.2,41.7],[13,41.2],[14,40.8],[14.5,40.6],[15,40.2],[15.6,40],[15.8,39.3],[16.1,38.8],[15.6,38.2],[16,37.9],[16.6,38.4],[17.1,39],[17.1,39.4],[16.5,39.7],[17,40.5],[18,40.2],[18.5,40.1],[18,40.7],[17,41.1],[16,41.9],[14.6,42.5]],
+ // Sicily
+ [[12.4,37.8],[13.3,38.2],[15.6,38.3],[15.1,37.3],[15.1,36.7],[14.3,37],[12.6,37.6]],
+ // North Africa
+ [[11,37.1],[11.1,35.2],[11,33.2],[13.2,32.9],[15.2,32.3],[16,31.2],[18.5,30.5],[11,30.5]],
+ [[19.8,30.5],[20.1,32.1],[21.5,32.9],[23,32.6],[25,31.8],[27,31.3],[28.5,30.9],[28.5,30.5]],
+ // Cyprus, Crete
+ [[32.3,35],[32.9,35.4],[34.6,35.7],[33.9,35.1],[34,34.9],[32.9,34.6],[32.4,34.7]],
+ [[23.5,35.3],[24.3,35.6],[26.3,35.3],[25.9,35],[24.7,34.9],[23.6,35.2]],
+ // Rhodes, Lesbos, Malta (small)
+ [[27.8,36.1],[28.2,36.45],[28.2,36.1],[27.9,35.9]],
+ [[25.9,39.2],[26.4,39.4],[26.6,39.1],[26.1,39.0]],
+ [[14.2,35.85],[14.5,36.05],[14.6,35.85],[14.35,35.75]]
+];
+const SEA=[[28,41.3],[29.1,41.2],[31,41.1],[33,41.9],[35,42],[36,41.6],[37.5,41],[37.5,42.5],[28,42.5]]; // Black Sea
+const svgNS="http://www.w3.org/2000/svg";
+const lands=document.getElementById("lands");
+const pts=a=>a.map(p=>P(...p).map(v=>v.toFixed(1)).join(",")).join(" ");
+LAND.forEach(a=>{const g=document.createElementNS(svgNS,"polygon");g.setAttribute("points",pts(a));g.setAttribute("class","land");lands.appendChild(g);});
+{const g=document.createElementNS(svgNS,"polygon");g.setAttribute("points",pts(SEA));g.setAttribute("fill","var(--sea)");lands.appendChild(g);}
+
+const C={Jerusalem:[35.23,31.78],"Antioch":[36.16,36.2],Seleucia:[35.93,36.12],Salamis:[33.9,35.18],Paphos:[32.4,34.76],Perga:[30.85,36.96],Attalia:[30.7,36.88],
+ "Pisidian Antioch":[31.19,38.3],Iconium:[32.49,37.87],Lystra:[32.4,37.58],Derbe:[33.36,37.35],Tarsus:[34.9,36.92],Troas:[26.16,39.75],Neapolis:[24.4,40.94],
+ Philippi:[24.29,41.01],Thessalonica:[22.94,40.64],Berea:[22.2,40.52],Athens:[23.73,37.98],Corinth:[22.88,37.9],Ephesus:[27.34,37.94],Caesarea:[34.9,32.5],
+ Miletus:[27.28,37.53],Assos:[26.34,39.49],Mitylene:[26.55,39.1],Rhodes:[28.22,36.43],Patara:[29.32,36.27],Tyre:[35.2,33.27],Ptolemais:[35.07,32.92],
+ Sidon:[35.37,33.56],Myra:[29.98,36.26],"Fair Havens":[24.8,34.93],Malta:[14.4,35.9],Syracuse:[15.29,37.08],Rhegium:[15.65,38.11],Puteoli:[14.12,40.82],Rome:[12.5,41.9]};
+
+// Label position for crowded places: [dx, dy, anchor]
+const LB={Neapolis:[7,14,"start"],Philippi:[0,-10,"middle"],Corinth:[-7,14,"end"],Athens:[7,4,"start"],Perga:[-7,-6,"end"],Attalia:[-7,14,"end"],
+ Antioch:[-10,8,"end"],Seleucia:[-4,20,"end"],Berea:[-7,6,"end"],Thessalonica:[-4,-10,"end"],Troas:[-7,-4,"end"],Assos:[7,12,"start"],Mitylene:[-7,12,"end"],
+ Sidon:[-7,-2,"end"],Tyre:[-7,0,"end"],Ptolemais:[-7,6,"end"],Caesarea:[-7,6,"end"],Jerusalem:[-7,10,"end"],Tarsus:[0,-10,"middle"],
+ Patara:[-4,16,"middle"],Myra:[7,12,"start"],Rhodes:[-7,10,"end"],Iconium:[7,-4,"start"],Lystra:[-7,10,"end"],Derbe:[0,-10,"middle"],
+ Miletus:[-7,12,"end"],Ephesus:[7,-4,"start"],Rome:[7,-2,"start"],Puteoli:[7,4,"start"]};
+const lb=n=>LB[n]||[7,-6,"start"];
+const J=[
+ {name:"Journey 1",c:"--j1",when:"Acts 13–14 · about AD 46–48",who:[["Barnabas","Paul's partner, a kind leader whose name means \"son of encouragement\"","Acts 13:2"],["John Mark","Their helper. He went home to Jerusalem from Perga","Acts 13:5, 13"]],stops:[
+  ["Antioch","The church in Antioch prayed, and the Holy Spirit said: \"Send Barnabas and Saul.\" So the church laid hands on them and sent them off.","Acts 13:1–3"],
+  ["Seleucia","They walked to the port and got on a ship to the island of Cyprus.","Acts 13:4"],
+  ["Salamis","On Cyprus they told the good news in the Jewish meeting places. John Mark was their helper.","Acts 13:5"],
+  ["Paphos","A magician tried to stop the governor from believing. God made the magician blind for a while, and the governor believed in Jesus!","Acts 13:6–12"],
+  ["Perga","They sailed to Perga. Here John Mark went back home to Jerusalem.","Acts 13:13"],
+  ["Pisidian Antioch","Paul preached that Jesus rose from the dead. Many non-Jewish people were glad and believed, but some leaders chased Paul and Barnabas out of town.","Acts 13:14–52"],
+  ["Iconium","Lots of people believed, but some planned to throw stones at them, so they moved on.","Acts 14:1–6"],
+  ["Lystra","Paul healed a man who had never walked. He jumped up! The people thought Paul and Barnabas were gods. Later Paul was hit with stones and left for dead, but he got up and kept going.","Acts 14:8–20"],
+  ["Derbe","They told the good news here and many people became disciples.","Acts 14:20–21"],
+  ["Lystra","They went back the way they came to make the new believers strong and to choose leaders for each church.","Acts 14:21–23"],
+  ["Attalia","They preached in Perga, then sailed home from the port of Attalia.","Acts 14:24–26"],
+  ["Antioch","Home again! They told the church everything God had done, and how he had opened the door of faith to non-Jewish people.","Acts 14:26–28"]]},
+ {name:"Journey 2",c:"--j2",when:"Acts 15:36–18:22 · about AD 49–52",who:[["Silas","Paul's new partner, a leader from the Jerusalem church","Acts 15:40"],["Timothy","A young believer who joined them in Lystra","Acts 16:1–3"],["Luke","The doctor who wrote Acts. He joined at Troas (Acts starts saying \"we\")","Acts 16:10"],["Aquila and Priscilla","Tentmaker friends from Corinth who sailed with Paul to Ephesus","Acts 18:2, 18"]],stops:[
+  ["Antioch","Paul chose Silas as his new partner, and they set off to visit the churches again.","Acts 15:36–41"],
+  ["Tarsus","They walked through Syria and Cilicia, Paul's home area, making the churches strong.","Acts 15:41"],
+  ["Derbe","They visited the churches from the first journey.","Acts 16:1"],
+  ["Lystra","A young believer named Timothy joined them. His mum Eunice and grandma Lois had taught him God's Word.","Acts 16:1–3"],
+  ["Troas","At night Paul had a vision: a man from Macedonia begging, \"Come over and help us!\" So they got ready to sail. Luke the doctor joined them here.","Acts 16:8–10"],
+  ["Neapolis","They sailed across the sea. Now the good news had reached Europe!","Acts 16:11"],
+  ["Philippi","Lydia, who sold purple cloth, believed by the river. Paul and Silas were beaten and put in prison, but they sang to God at midnight. An earthquake shook the doors open, and the jailer and his family believed in Jesus.","Acts 16:12–40"],
+  ["Thessalonica","Paul taught for three Sabbaths that Jesus is the Christ. Some believed, but a crowd started a riot, so the believers sent Paul away at night.","Acts 17:1–10"],
+  ["Berea","The Bereans checked the Scriptures every day to see if what Paul said was true!","Acts 17:10–12"],
+  ["Athens","The city was full of idols. Paul saw an altar \"To the unknown god\" and told the people about the true God who made the world.","Acts 17:16–34"],
+  ["Corinth","Paul made tents with his new friends Aquila and Priscilla. God told him, \"Do not be afraid, for I am with you.\" He stayed a year and a half.","Acts 18:1–11"],
+  ["Ephesus","A short stop. Paul promised to come back if God wanted.","Acts 18:19–21"],
+  ["Caesarea","They landed and Paul went up to greet the church in Jerusalem.","Acts 18:22"],
+  ["Antioch","Back home to Antioch.","Acts 18:22"]]},
+ {name:"Journey 3",c:"--j3",when:"Acts 18:23–21:17 · about AD 53–57",who:[["Timothy and Erastus","Helpers Paul sent ahead to Macedonia","Acts 19:22"],["Gaius and Aristarchus","Travel friends grabbed by the crowd in the Ephesus riot","Acts 19:29"],["Sopater, Secundus, Tychicus and Trophimus","Believers from the new churches who travelled with Paul","Acts 20:4"],["Luke","Joined again at Philippi","Acts 20:5–6"]],stops:[
+  ["Antioch","Paul set off again, visiting the believers in Galatia and Phrygia.","Acts 18:23"],
+  ["Ephesus","Paul taught here for over two years. God did amazing miracles, and people burned their magic books. A silversmith called Demetrius started a riot because people stopped buying idols.","Acts 19"],
+  ["Philippi","Paul went to encourage the churches in Macedonia.","Acts 20:1–2"],
+  ["Corinth","He stayed three months in Greece.","Acts 20:2–3"],
+  ["Troas","Paul preached until midnight. A boy named Eutychus fell asleep and fell out of a window! Paul hugged him and he was alive.","Acts 20:6–12"],
+  ["Assos","Paul walked here while his friends went by ship.","Acts 20:13–14"],
+  ["Miletus","Paul said goodbye to the leaders from Ephesus. They prayed together and cried, because they thought they would not see him again.","Acts 20:15–38"],
+  ["Rhodes","The ship sailed past Rhodes and on to Patara.","Acts 21:1"],
+  ["Tyre","The believers here begged Paul not to go to Jerusalem. They all knelt and prayed on the beach.","Acts 21:3–6"],
+  ["Caesarea","A prophet named Agabus tied his own hands and feet with Paul's belt. He said Paul would be tied up in Jerusalem. Paul said he was ready, even to die for Jesus.","Acts 21:8–14"],
+  ["Jerusalem","Paul reached Jerusalem. Soon he was arrested in the temple, just as Agabus said.","Acts 21:17–36"]]},
+ {name:"Journey to Rome",c:"--j4",when:"Acts 27–28 · about AD 59–60",who:[["Luke","Stayed with Paul all the way to Rome","Acts 27:1; 28:16"],["Aristarchus","A believer from Thessalonica","Acts 27:2"],["Julius","The Roman soldier guarding Paul. He was kind to him","Acts 27:1, 3"]],stops:[
+  ["Caesarea","Paul was a prisoner for two years. He asked to be judged by Caesar, the Roman emperor, so he was sent to Rome by ship.","Acts 25:11–12; 27:1"],
+  ["Sidon","The kind soldier Julius let Paul visit his friends.","Acts 27:3"],
+  ["Myra","They changed to a big grain ship sailing for Italy.","Acts 27:5–6"],
+  ["Fair Havens","Paul warned them not to sail on because winter was coming. They did not listen.","Acts 27:8–12"],
+  ["Malta","A terrible storm blew for 14 days! An angel told Paul everyone would be safe. The ship broke apart, but all 276 people got to shore. On Malta a snake bit Paul's hand, but he shook it into the fire and was fine.","Acts 27:13–28:6"],
+  ["Syracuse","After three months, they sailed on in another ship.","Acts 28:11–12"],
+  ["Rhegium","Sailing up the coast of Italy.","Acts 28:13"],
+  ["Puteoli","Believers met them here and Paul stayed with them a week.","Acts 28:13–14"],
+  ["Rome","Paul lived in Rome for two years under guard. He welcomed everyone who came and boldly told them about Jesus.","Acts 28:14–31"]]}
+];
+
+const routeG=document.getElementById("routeG"), cityG=document.getElementById("cityG"), mover=document.getElementById("mover");
+const stopBox=document.getElementById("stop");
+let cur=null, idx=0, timer=null, anim=null;
+const jbtns=document.getElementById("jbtns");
+J.forEach((j,i)=>{const b=document.createElement("button");b.className="jbtn";b.style.setProperty("--c",`var(${j.c})`);b.textContent=j.name;b.onclick=()=>pickJourney(i);jbtns.appendChild(b);});
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function pickJourney(i){
+  stopPlay(); cur=J[i]; idx=0;
+  [...jbtns.children].forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
+  routeG.innerHTML=""; cityG.innerHTML="";
+  const xy=cur.stops.map(s=>P(...C[s[0]]));
+  const path=document.createElementNS(svgNS,"path");
+  path.setAttribute("d","M"+xy.map(p=>p.join(",")).join(" L"));
+  path.setAttribute("class","route"); path.setAttribute("stroke",`var(${cur.c})`);
+  routeG.appendChild(path);
+  const len=path.getTotalLength();
+  path.style.strokeDasharray=len; path.style.strokeDashoffset=reduce?0:len;
+  if(!reduce){ path.getBoundingClientRect(); path.style.transition="stroke-dashoffset 3s ease-in-out"; requestAnimationFrame(()=>path.style.strokeDashoffset=0); setTimeout(()=>{path.style.transition="none";path.style.strokeDashoffset=0;},3300); }
+  const seen=new Set();
+  cur.stops.forEach(s=>{ if(seen.has(s[0])) return; seen.add(s[0]);
+    const [x,y]=P(...C[s[0]]);
+    const c=document.createElementNS(svgNS,"circle"); c.setAttribute("cx",x); c.setAttribute("cy",y); c.setAttribute("r",5); c.setAttribute("class","city"); c.dataset.name=s[0]; cityG.appendChild(c);
+    const t=document.createElementNS(svgNS,"text"); const o=lb(s[0]); t.setAttribute("x",x+o[0]); t.setAttribute("y",y+o[1]); t.setAttribute("text-anchor",o[2]); t.setAttribute("class","lbl"); t.textContent=s[0]; cityG.appendChild(t);
+  });
+  moveTo(0,true); showStop();
+}
+function moveTo(k,jump){
+  const to=P(...C[cur.stops[k][0]]);
+  const from=mover.__p||to;
+  cancelAnimationFrame(anim);
+  if(jump||reduce){ mover.setAttribute("transform",`translate(${to[0]},${to[1]})`); mover.__p=to; return; }
+  const t0=performance.now(), dur=1200;
+  const step=t=>{ const f=Math.min(1,(t-t0)/dur), e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
+    const p=[from[0]+(to[0]-from[0])*e, from[1]+(to[1]-from[1])*e];
+    mover.setAttribute("transform",`translate(${p[0]},${p[1]})`); mover.__p=p;
+    if(f<1) anim=requestAnimationFrame(step); };
+  anim=requestAnimationFrame(step);
+}
+function showStop(){
+  const [city,text,ref]=cur.stops[idx];
+  cityG.querySelectorAll("circle").forEach(c=>c.classList.toggle("here",c.dataset.name===city));
+  stopBox.style.setProperty("--c",`var(${cur.c})`);
+  stopBox.innerHTML=`<div class="stopnum">${cur.name} · stop ${idx+1} of ${cur.stops.length}</div><h3>${city}</h3><p>${text}</p><p class="ref">${ref} <button class="read" id="sayStop">🔊 Read to me</button></p>`;
+  document.getElementById("sayStop").onclick=()=>speak(city+". "+text);
+  document.getElementById("next").textContent = idx===cur.stops.length-1 ? (J.indexOf(cur)<J.length-1?"Next journey":"See each journey") : "Next stop";
+}
+function next(){
+  if(idx<cur.stops.length-1){ idx++; moveTo(idx); showStop(); return true; }
+  const n=J.indexOf(cur); if(n<J.length-1) pickJourney(n+1); else show("each");
+  return false;
+}
+function stopPlay(){ clearInterval(timer); timer=null; document.getElementById("play").textContent="▶ Play the whole trip"; }
+document.getElementById("next").onclick=()=>{stopPlay();next();};
+document.getElementById("restart").onclick=()=>pickJourney(J.indexOf(cur));
+document.getElementById("play").onclick=()=>{
+  if(timer){stopPlay();return;}
+  if(idx===cur.stops.length-1) pickJourney(J.indexOf(cur));
+  document.getElementById("play").textContent="⏸ Pause";
+  timer=setInterval(()=>{ if(idx>=cur.stops.length-1){stopPlay();return;} idx++; moveTo(idx); showStop(); },3500);
+};
+
+/* ---------- Each journey ---------- */
+const eachBox=document.getElementById("eachBox");
+J.forEach((j,ji)=>{
+  const xy=j.stops.map(st=>P(...C[st[0]]));
+  const xs=xy.map(p=>p[0]), ys=xy.map(p=>p[1]);
+  const pad=60, x0=Math.max(0,Math.min(...xs)-pad-50), y0=Math.max(0,Math.min(...ys)-pad);
+  const x1=Math.min(W,Math.max(...xs)+pad), y1=Math.min(H,Math.max(...ys)+pad);
+  let vb=[x0,y0,x1-x0,y1-y0]; const minW=Math.max(vb[2],(vb[3])*1.6); vb[0]=Math.max(0,Math.min(W-minW,vb[0]-(minW-vb[2])/2)); vb[2]=minW;
+  const k=vb[2]/600, seen=new Set(); let cities="";
+  j.stops.forEach((st,i)=>{ if(seen.has(st[0]))return; seen.add(st[0]); const [x,y]=P(...C[st[0]]);
+    const o=lb(st[0]); cities+=`<circle cx="${x}" cy="${y}" r="${5*k}" class="city"/><text x="${x+o[0]*k*1.3}" y="${y+o[1]*k*1.3}" text-anchor="${o[2]}" class="lbl" style="font-size:${17*k}px;stroke-width:${4*k}px">${st[0]}</text>`; });
+  const landSvg=lands.innerHTML;
+  const firstPlace={}; j.stops.forEach((st,i)=>{ if(!(st[0] in firstPlace)) firstPlace[st[0]]=i; });
+  const d=document.createElement("div"); d.className="card jcard"; d.style.setProperty("--c",`var(${j.c})`);
+  d.innerHTML=`<h3 style="font-size:28px">${j.name}</h3><div class="ref">${j.when}</div>
+   <svg viewBox="${vb.join(" ")}" style="width:100%;height:auto;background:var(--sea);border-radius:14px;margin:10px 0" role="img" aria-label="Map of ${j.name}">
+     <g>${landSvg}</g><path d="M${xy.map(p=>p.join(",")).join(" L")}" class="route" stroke="var(${j.c})" style="stroke-width:${4*k}"/>${cities}</svg>
+   <h3>Who was with Paul</h3><ul class="facts">${j.who.map(w=>`<li><b>${w[0]}</b>: ${w[1]} <span class="ref">(${w[2]})</span></li>`).join("")}</ul>
+   <h3 style="margin-top:14px">What happened in each place</h3>
+   <ol class="facts">${j.stops.map(st=>`<li><b>${st[0]}</b>: ${st[1]} <span class="ref">(${st[2]})</span></li>`).join("")}</ol>
+   <button class="read" data-j="${ji}">🔊 Read this journey to me</button>`;
+  d.querySelector("[data-j]").onclick=()=>speak(j.name+". "+j.stops.map(st=>st[0]+". "+st[1]).join(" "));
+  eachBox.appendChild(d);
+});
+</script>
+</body>
+</html>
