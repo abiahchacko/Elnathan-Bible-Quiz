@@ -62,6 +62,9 @@ svg#map{width:100%;height:auto;display:block;border-radius:14px;background:var(-
 .go{background:var(--go);color:var(--go-ink);border:0;border-radius:999px;padding:10px 20px;font:800 18px "Baloo 2",sans-serif;cursor:pointer}
 .ghost{background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:8px 16px;font:800 16px Nunito,sans-serif;cursor:pointer}
 .stop{margin-top:10px;border-left:8px solid var(--c);min-height:120px}
+.boys{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--page);border-radius:14px;padding:8px 12px;margin:6px 0}
+.boys p{margin:0;flex:1 1 200px}
+.seen{display:block;margin-top:2px;color:var(--muted);font-style:italic}
 .stopnum{color:var(--muted);font-weight:800;font-size:15px}
 /* Videos */
 .vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
@@ -135,7 +138,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--go);outline-offset:
 <!-- MAP -->
 <section id="map">
   <h2>Follow Paul on the map</h2>
-  <p>Pick a journey. Watch the line draw, then tap <b>Next stop</b> to hear what happened in each place.</p>
+  <p>Elnathan and Jonathan are travelling with Paul! Pick a journey and watch the line draw. Then tap <b>Next stop</b> to sail with the boys to each place and see what happened there.</p>
   <div class="mapbox">
     <div class="jbtns" id="jbtns"></div>
     <svg id="map" viewBox="0 0 900 510" role="img" aria-label="Map of the Mediterranean Sea showing Paul's journeys">
@@ -143,7 +146,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--go);outline-offset:
       <text class="sea-lbl" x="330" y="420">MEDITERRANEAN SEA</text>
       <g id="routeG"></g>
       <g id="cityG"></g>
-      <g id="mover"><circle r="9" fill="var(--ink)"/><text y="5" text-anchor="middle" font-size="12">⛵</text></g>
+      <g id="mover"></g>
     </svg>
     <div class="ctrls">
       <button class="go" id="next">Next stop</button>
@@ -314,8 +317,15 @@ const J=[
   ["Rome","Paul lived in Rome for two years under guard. He welcomed everyone who came and boldly told them about Jesus.","Acts 28:14–31"]]}
 ];
 
+// What Elnathan and Jonathan see at each stop (same order as each journey's stops)
+const BOYS=[["Elnathan and Jonathan sit at the back of the church and watch everyone pray for Paul and Barnabas before they set off.", "The boys run down to the harbour and climb onto the ship with Paul. Next stop: Cyprus!", "Elnathan and Jonathan help John Mark carry the scrolls into the meeting place.", "The boys gasp as the magician suddenly can't see, and the governor believes in Jesus!", "Elnathan and Jonathan wave goodbye as John Mark heads back home.", "The boys listen as Paul tells everyone that Jesus is alive, then hurry out of town with him.", "Elnathan and Jonathan see crowds believing, then pack up quickly when trouble starts.", "Jonathan points as the man jumps up and walks! The boys are scared when the crowd turns on Paul, and so glad when he gets up again.", "Elnathan and Jonathan make lots of new friends who believe in Jesus.", "Back in Lystra, the boys watch Paul pray and choose leaders for the new church.", "Elnathan and Jonathan climb aboard for the long sail home.", "The boys help tell the whole church all the amazing things God did."], ["Elnathan and Jonathan meet Silas, Paul's new partner, and get ready for another adventure.", "The boys walk through Tarsus, the town where Paul grew up.", "Elnathan and Jonathan say hello again to their friends from the first trip.", "The boys meet Timothy. He is coming with them!", "Elnathan and Jonathan hear Paul tell his dream about the man from Macedonia, and they meet Luke the doctor.", "The boys step off the ship into Europe for the very first time!", "Elnathan and Jonathan hear Paul and Silas singing in prison at midnight, then hold on tight when the earthquake shakes the doors open!", "The boys tiptoe out of the city at night with Paul and Silas.", "Elnathan and Jonathan open the Scriptures with the Bereans to check what Paul said.", "The boys stare up at the tall idol statues and read the altar \"To the unknown god\" with Paul.", "Elnathan and Jonathan help Paul, Aquila and Priscilla sew tents.", "The boys look around the big city of Ephesus. Paul promises to come back.", "Elnathan and Jonathan land at Caesarea and see Jerusalem's hills in the distance.", "Home again! The boys can't wait to tell everyone."], ["Elnathan and Jonathan set off with Paul again to visit their friends in Galatia.", "The boys watch people throw their magic books into a big fire, then hide when the noisy riot fills the theatre!", "Elnathan and Jonathan visit Lydia and the jailer's family again.", "The boys spend three winter months in Corinth with Paul.", "Elnathan and Jonathan rub their sleepy eyes as Paul preaches till midnight, then cheer when Eutychus is alive!", "The boys walk the road with Paul while the others sail.", "Elnathan and Jonathan cry too as Paul hugs the Ephesian leaders goodbye.", "The boys look out from the ship at the island of Rhodes.", "Elnathan and Jonathan kneel on the beach and pray with the believers.", "The boys watch Agabus tie himself up with Paul's belt, and hear Paul say he is ready for anything for Jesus.", "Elnathan and Jonathan walk into Jerusalem with Paul, the city where Jesus died and rose again."], ["Elnathan and Jonathan get on the prisoners' ship with Paul and Luke.", "The boys visit Paul's friends with Julius, the kind soldier.", "Elnathan and Jonathan climb onto a giant grain ship heading for Italy.", "The boys hear Paul warn the sailors, and hope they will listen!", "Elnathan and Jonathan hold on through the storm, swim to shore, and gasp when the snake bites Paul, but he is fine!", "The boys board a new ship after the winter on Malta.", "Elnathan and Jonathan watch the coast of Italy go by.", "The boys meet the believers in Puteoli and stay a whole week.", "Elnathan and Jonathan sit in Paul's house in Rome and listen as he tells everyone about Jesus."]];
+J.forEach((j,ji)=>j.stops.forEach((st,i)=>st[3]=BOYS[ji][i]));
+// Two little travellers: Elnathan (blue) and Jonathan (orange)
+const kid=(c,l,x,s=1)=>`<g transform="translate(${x},0) scale(${s})"><circle cy="-15" r="6" fill="#8D5524"/><path d="M-7 4 Q-7 -8 0 -8 Q7 -8 7 4 Z" fill="${c}"/><text y="15" text-anchor="middle" font-size="10" font-weight="800" font-family="Nunito,sans-serif" fill="var(--ink)" stroke="var(--sea)" stroke-width="3" paint-order="stroke">${l}</text></g>`;
+const boysSvg=(w=100)=>`<svg viewBox="-50 -26 100 46" width="${w}" height="${w*46/100}" aria-hidden="true" style="flex:0 0 auto">${kid("#1C7ED6","Elnathan",-24)}${kid("#F76707","Jonathan",24,.85)}</svg>`;
 const routeG=document.getElementById("routeG"), cityG=document.getElementById("cityG"), mover=document.getElementById("mover");
 const stopBox=document.getElementById("stop");
+mover.innerHTML=`<g transform="translate(0,-20) scale(1.5)"><text x="-30" y="12" font-size="22">⛵</text>${kid("#1C7ED6","E",2)}${kid("#F76707","J",20,.85)}</g>`;
 let cur=null, idx=0, timer=null, anim=null;
 const jbtns=document.getElementById("jbtns");
 J.forEach((j,i)=>{const b=document.createElement("button");b.className="jbtn";b.style.setProperty("--c",`var(${j.c})`);b.textContent=j.name;b.onclick=()=>pickJourney(i);jbtns.appendChild(b);});
@@ -354,11 +364,13 @@ function moveTo(k,jump){
   anim=requestAnimationFrame(step);
 }
 function showStop(){
-  const [city,text,ref]=cur.stops[idx];
+  const [city,text,ref,boys]=cur.stops[idx];
   cityG.querySelectorAll("circle").forEach(c=>c.classList.toggle("here",c.dataset.name===city));
   stopBox.style.setProperty("--c",`var(${cur.c})`);
-  stopBox.innerHTML=`<div class="stopnum">${cur.name} · stop ${idx+1} of ${cur.stops.length}</div><h3>${city}</h3><p>${text}</p><p class="ref">${ref} <button class="read" id="sayStop">🔊 Read to me</button></p>`;
-  document.getElementById("sayStop").onclick=()=>speak(city+". "+text);
+  stopBox.innerHTML=`<div class="stopnum">${cur.name} · stop ${idx+1} of ${cur.stops.length}</div><h3>${city}</h3><p>${text}</p>
+   <div class="boys">${boysSvg()}<p><b>Elnathan and Jonathan are in ${city}!</b><br>${boys}</p></div>
+   <p class="ref">${ref} <button class="read" id="sayStop">🔊 Read to me</button></p>`;
+  document.getElementById("sayStop").onclick=()=>speak(city+". "+text+" "+boys);
   document.getElementById("next").textContent = idx===cur.stops.length-1 ? (J.indexOf(cur)<J.length-1?"Next journey":"See each journey") : "Next stop";
 }
 function next(){
@@ -395,9 +407,10 @@ J.forEach((j,ji)=>{
      <g>${landSvg}</g><path d="M${xy.map(p=>p.join(",")).join(" L")}" class="route" stroke="var(${j.c})" style="stroke-width:${4*k}"/>${cities}</svg>
    <h3>Who was with Paul</h3><ul class="facts">${j.who.map(w=>`<li><b>${w[0]}</b>: ${w[1]} <span class="ref">(${w[2]})</span></li>`).join("")}</ul>
    <h3 style="margin-top:14px">What happened in each place</h3>
-   <ol class="facts">${j.stops.map(st=>`<li><b>${st[0]}</b>: ${st[1]} <span class="ref">(${st[2]})</span></li>`).join("")}</ol>
+   <div class="boys">${boysSvg(84)}<p>Elnathan and Jonathan travel with Paul on this journey. Look for what they see in each place.</p></div>
+   <ol class="facts">${j.stops.map(st=>`<li><b>${st[0]}</b>: ${st[1]} <span class="ref">(${st[2]})</span><span class="seen">👀 ${st[3]}</span></li>`).join("")}</ol>
    <button class="read" data-j="${ji}">🔊 Read this journey to me</button>`;
-  d.querySelector("[data-j]").onclick=()=>speak(j.name+". "+j.stops.map(st=>st[0]+". "+st[1]).join(" "));
+  d.querySelector("[data-j]").onclick=()=>speak(j.name+". "+j.stops.map(st=>st[0]+". "+st[1]+" "+st[3]).join(" "));
   eachBox.appendChild(d);
 });
 </script>
