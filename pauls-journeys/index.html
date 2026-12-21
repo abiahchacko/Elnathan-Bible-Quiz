@@ -69,6 +69,20 @@ svg#map{width:100%;height:auto;display:block;border-radius:14px;background:var(-
 /* Videos */
 .vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .vid a{color:var(--go);font-weight:800}
+/* Journey quizzes */
+.jq{margin-top:16px;border-top:2px dashed var(--line);padding-top:12px}
+.jq .pick{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.who{border:3px solid var(--line);background:var(--page);color:var(--ink);border-radius:16px;padding:10px 16px;cursor:pointer;font:800 18px Nunito,sans-serif}
+.q{font-family:"Baloo 2",sans-serif;font-size:24px;line-height:1.25;margin:6px 0 12px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--page);color:var(--ink);border-radius:14px;padding:12px 14px;font:800 19px/1.3 Nunito,sans-serif;cursor:pointer;min-height:52px}
+.opt.right{background:var(--good-bg);border-color:var(--good)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;padding:10px 12px;border-radius:12px}.fb.good{background:var(--good-bg)}.fb.bad{background:var(--bad-bg)}
+.yes{color:var(--good);font-weight:800}.no{color:var(--bad);font-weight:800}
+.fb a{color:var(--go);font-weight:800}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--go)}
 button:focus-visible,a:focus-visible{outline:3px solid var(--go);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -162,7 +176,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--go);outline-offset:
 <!-- EACH JOURNEY -->
 <section id="each">
   <h2>Each journey, step by step</h2>
-  <p>Every journey has its own map, the people who travelled with Paul, and what happened in each place.</p>
+  <p>Every journey has its own map, the people who travelled with Paul, what happened in each place, and a quiz at the end.</p>
   <div id="eachBox"></div>
   <div class="ctrls"><button class="go" data-goto="watch">Next: watch the videos</button></div>
 </section>
@@ -385,6 +399,9 @@ function showStop(){
    <div class="boys">${boysSvg()}<p><b>Elnathan and Jonathan are in ${city}!</b><br>${boys}</p></div>
    <p class="ref">${ref} <button class="read" id="sayStop">🔊 Read to me</button></p>`;
   document.getElementById("sayStop").onclick=()=>speak(city+". "+text+" "+boys);
+  if(idx===cur.stops.length-1){ const ji=J.indexOf(cur);
+    stopBox.insertAdjacentHTML("beforeend",`<div class="ctrls"><button class="go" id="toQuiz">⭐ Take the ${cur.name} quiz</button></div>`);
+    document.getElementById("toQuiz").onclick=()=>{ show("each"); setTimeout(()=>document.querySelector("#jcard"+ji+" .jq").scrollIntoView({behavior:"smooth"}),350); }; }
   document.getElementById("next").textContent = idx===cur.stops.length-1 ? (J.indexOf(cur)<J.length-1?"Next journey":"See each journey") : "Next stop";
 }
 function next(){
@@ -415,7 +432,7 @@ J.forEach((j,ji)=>{
     const o=lb(st[0]); cities+=`<circle cx="${x}" cy="${y}" r="${5*k}" class="city"/><text x="${x+o[0]*k*1.3}" y="${y+o[1]*k*1.3}" text-anchor="${o[2]}" class="lbl" style="font-size:${17*k}px;stroke-width:${4*k}px">${st[0]}</text>`; });
   const landSvg=lands.innerHTML;
   const firstPlace={}; j.stops.forEach((st,i)=>{ if(!(st[0] in firstPlace)) firstPlace[st[0]]=i; });
-  const d=document.createElement("div"); d.className="card jcard"; d.style.setProperty("--c",`var(${j.c})`);
+  const d=document.createElement("div"); d.className="card jcard"; d.id="jcard"+ji; d.style.setProperty("--c",`var(${j.c})`);
   d.innerHTML=`<h3 style="font-size:28px">${j.name}</h3><div class="ref">${j.when}</div>
    <svg viewBox="${vb.join(" ")}" style="width:100%;height:auto;background:var(--sea);border-radius:14px;margin:10px 0" role="img" aria-label="Map of ${j.name}">
      <g>${landSvg}</g><path d="M${xy.map(p=>p.join(",")).join(" L")}" class="route" stroke="var(${j.c})" style="stroke-width:${4*k}"/>${cities}</svg>
@@ -423,10 +440,100 @@ J.forEach((j,ji)=>{
    <h3 style="margin-top:14px">What happened in each place</h3>
    <div class="boys">${boysSvg(84)}<p>Elnathan and Jonathan travel with Paul on this journey. Look for what they see in each place.</p></div>
    <ol class="facts">${j.stops.map(st=>`<li><b>${st[0]}</b>: ${st[1]} <span class="ref">(${st[2]})</span><span class="seen">👀 ${st[3]}</span></li>`).join("")}</ol>
-   <button class="read" data-j="${ji}">🔊 Read this journey to me</button>`;
+   <button class="read" data-j="${ji}">🔊 Read this journey to me</button>
+   <div class="jq"></div>`;
   d.querySelector("[data-j]").onclick=()=>speak(j.name+". "+j.stops.map(st=>st[0]+". "+st[1]+" "+st[3]).join(" "));
   eachBox.appendChild(d);
+  setTimeout(()=>journeyQuiz(d.querySelector(".jq"),ji));
 });
+/* ---------- A quiz after each journey ---------- */
+// First option is the right answer; options are shuffled when shown.
+const JQ=[
+ {elnathan:[
+  ["Who did the Holy Spirit say to send on the first journey?",["Barnabas and Saul","Peter and John","Silas and Timothy"],"Acts 13:2"],
+  ["Which island did they sail to first?",["Cyprus","Crete","Malta"],"Acts 13:4"],
+  ["Who went back home from Perga?",["John Mark","Barnabas","Luke"],"Acts 13:13"],
+  ["After the man in Lystra was healed, the crowd thought Paul and Barnabas were…",["Gods","Kings","Angels"],"Acts 14:11–12"],
+  ["Why did they go back through the same towns on the way home?",["To make the believers strong and choose leaders","To find a lost bag","To buy food for the trip"],"Acts 14:21–23"]],
+  jonathan:[
+  ["Paul's friend on this trip was…",["Barnabas","Goliath","Noah"],"Acts 13:2"],
+  ["They went across the sea in a…",["Ship","Car","Train"],"Acts 13:4"],
+  ["In Lystra, a man who could not walk…",["Jumped up and walked","Fell asleep","Ran away"],"Acts 14:8–10"],
+  ["At the end, they told the church all about…",["What God did","Their holiday","Their dinner"],"Acts 14:27"]]},
+ {elnathan:[
+  ["Who was Paul's partner on the second journey?",["Silas","Barnabas","Peter"],"Acts 15:40"],
+  ["In a vision at Troas, a man begged Paul to come to…",["Macedonia","Egypt","Spain"],"Acts 16:9"],
+  ["Lydia, who believed by the river, sold cloth that was…",["Purple","Blue","Gold"],"Acts 16:14"],
+  ["What did the Bereans do every day?",["Checked the Scriptures","Went fishing","Built tents"],"Acts 17:11"],
+  ["In Corinth, Paul made tents with…",["Aquila and Priscilla","Mary and Martha","Peter and John"],"Acts 18:2–3"]],
+  jonathan:[
+  ["The young helper who joined Paul was…",["Timothy","Samson","Jonah"],"Acts 16:1–3"],
+  ["In prison at midnight, Paul and Silas…",["Sang to God","Cried all night","Went to sleep"],"Acts 16:25"],
+  ["Then God sent a big…",["Earthquake","Rainbow","Fish"],"Acts 16:26"],
+  ["Lydia sold cloth that was…",["Purple","Green","Spotty"],"Acts 16:14"]]},
+ {elnathan:[
+  ["How long did Paul teach in Ephesus?",["Over two years","One week","Ten years"],"Acts 19:10"],
+  ["What did people in Ephesus burn?",["Their magic books","Their boats","Their houses"],"Acts 19:19"],
+  ["Who started the riot in Ephesus?",["Demetrius the silversmith","The jailer","Agabus"],"Acts 19:24–29"],
+  ["Where did Paul say goodbye to the leaders from Ephesus?",["Miletus","Rome","Athens"],"Acts 20:17–38"],
+  ["What did Agabus tie up with Paul's belt?",["His own hands and feet","A sheep","A boat"],"Acts 21:11"]],
+  jonathan:[
+  ["A boy fell asleep and fell out of a…",["Window","Tree","Boat"],"Acts 20:9"],
+  ["What happened to the boy?",["He was alive","He flew away","He went home"],"Acts 20:10–12"],
+  ["People threw their magic books into a…",["Fire","River","Box"],"Acts 19:19"],
+  ["On the beach, Paul and his friends…",["Prayed","Played football","Built sandcastles"],"Acts 21:5"]]},
+ {elnathan:[
+  ["Why was Paul sent to Rome?",["He asked to be judged by Caesar","He wanted a holiday","He was lost"],"Acts 25:11–12"],
+  ["What was the name of the kind soldier?",["Julius","Goliath","Herod"],"Acts 27:1–3"],
+  ["How many people were on the ship? (All of them got safely to shore!)",["276","12","1,000"],"Acts 27:37, 44"],
+  ["Which island did they land on?",["Malta","Cyprus","Crete"],"Acts 28:1"],
+  ["How long did Paul live in Rome telling people about Jesus?",["Two years","Two days","Twenty years"],"Acts 28:30–31"]],
+  jonathan:[
+  ["On the way to Rome there was a big…",["Storm","Party","Race"],"Acts 27:14"],
+  ["The ship…",["Broke apart","Flew away","Turned into a fish"],"Acts 27:41"],
+  ["A snake bit Paul's hand, but he was…",["OK","Very sick","Sad"],"Acts 28:3–5"],
+  ["At last Paul got to…",["Rome","Home","The zoo"],"Acts 28:16"]]}
+];
+const KIDS={elnathan:"Elnathan",jonathan:"Jonathan"};
+const bg=r=>"https://www.biblegateway.com/passage/?search="+encodeURIComponent(r.replace(/[–—]/g,"-"))+"&version=ESV";
+const sayRef=r=>String(r).replace(/(\d+):(\d+)\s*[–-]\s*(\d+)/g,"chapter $1, verses $2 to $3").replace(/(\d+):(\d+)/g,"chapter $1, verse $2");
+function journeyQuiz(box,ji){
+  const j=J[ji]; let Q;
+  const pick=()=>{ box.innerHTML=`<h3>⭐ Quiz: ${j.name}</h3><p>Who is taking the quiz?</p><div class="pick">
+     <button class="who" data-k="elnathan">Elnathan (5 questions)</button><button class="who" data-k="jonathan">Jonathan (4 questions, read aloud)</button></div>`;
+    box.querySelectorAll(".who").forEach(b=>b.onclick=()=>start(b.dataset.k)); };
+  const start=k=>{ Q={k,i:0,score:0,wrong:[],items:JQ[ji][k].map(([q,o,r])=>({q,r,right:o[0],opts:[...o].sort(()=>Math.random()-.5)}))}; show(); };
+  const show=()=>{ const it=Q.items[Q.i], n=Q.items.length;
+    box.innerHTML=`<h3>⭐ Quiz: ${j.name}</h3><div class="ref">${KIDS[Q.k]} · question ${Q.i+1} of ${n} <button class="read" data-a="q">🔊 Read it to me</button></div>
+      <div class="bar"><i style="width:${Q.i/n*100}%"></i></div><div class="q">${it.q}</div>
+      <div class="opts">${it.opts.map(o=>`<button class="opt">${o}</button>`).join("")}</div><div class="fbw"></div><div class="ctrls nx"></div>`;
+    const sayQ=()=>speak(it.q+" "+it.opts.join(". Or, "));
+    box.querySelector('[data-a="q"]').onclick=sayQ; if(Q.k==="jonathan") sayQ();
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b,it)); };
+  const answer=(btn,it)=>{ const ok=btn.textContent===it.right;
+    box.querySelectorAll(".opt").forEach(b=>{b.disabled=true; if(b.textContent===it.right) b.classList.add("right");});
+    if(ok) Q.score++; else { btn.classList.add("wrong"); Q.wrong.push({q:it.q,said:btn.textContent,right:it.right,r:it.r}); }
+    const said=(ok?"Yes! Well done. ":"Not quite. The right answer is "+it.right+". ")+"You can read it in the Bible, in "+sayRef(it.r)+".";
+    box.querySelector(".fbw").innerHTML=`<div class="fb ${ok?"good":"bad"}">${ok?'<span class="yes">★ Yes! Well done.</span>':`<span class="no">Not quite.</span> The right answer is <b>${it.right}</b>.`}<br>
+      Read it in the Bible: <a href="${bg(it.r)}" target="_blank" rel="noopener">📖 ${it.r}</a><br><button class="read" data-a="fb" style="margin:8px 0 0">🔊 Read the answer to me</button></div>`;
+    box.querySelector('[data-a="fb"]').onclick=()=>speak(said); if(Q.k==="jonathan") speak(said);
+    const last=Q.i===Q.items.length-1, nx=box.querySelector(".nx");
+    nx.innerHTML=`<button class="go">${last?"See my score":"Next question"}</button>`;
+    nx.firstChild.onclick=()=>{ if(last) done(); else {Q.i++; show();} }; };
+  const done=()=>{ const n=Q.items.length,s=Q.score, name=KIDS[Q.k];
+    const msg=s===n?"Amazing! Every one right!":s>=n-1?"Great job!":"Good try! Look at the map and the list again, then have another go.";
+    box.innerHTML=`<h3>⭐ Quiz: ${j.name}</h3><div class="big" style="font-size:30px">${name}, you got ${s} out of ${n}!</div><p>${msg}</p>
+      <div class="ctrls"><button class="go" data-a="mail">📧 Send my report to Dada</button><button class="ghost" data-a="again">Try again</button><button class="ghost" data-a="other">Change player</button></div>`;
+    if(Q.k==="jonathan") speak(name+", you got "+s+" out of "+n+". "+msg);
+    box.querySelector('[data-a="again"]').onclick=()=>start(Q.k); box.querySelector('[data-a="other"]').onclick=pick;
+    box.querySelector('[data-a="mail"]').onclick=()=>{
+      let body="Hi Dada,\n\nI did the "+j.name+" quiz on Paul's Missionary Journeys.\nScore: "+s+" out of "+n+"\n";
+      if(Q.wrong.length){ body+="\nI got these wrong:\n"; Q.wrong.forEach(w=>body+="\n- "+w.q+"\n  I said: "+w.said+"\n  Right answer: "+w.right+" ("+w.r+")\n"); }
+      else body+="\nI got every one right! 🎉\n";
+      body+="\nLove,\n"+name;
+      location.href="mailto:elijahzm92@gmail.com?subject="+encodeURIComponent(name+"'s "+j.name+" quiz: "+s+"/"+n)+"&body="+encodeURIComponent(body); }; };
+  pick();
+}
 </script>
 </body>
 </html>
