@@ -32,6 +32,9 @@ header.top h1{font-size:1.6rem;margin:0;color:var(--accent);flex:1}
 .tile.done{border-color:var(--accent2)}
 .bar{height:16px;background:var(--line);border-radius:999px;overflow:hidden;margin:6px 0 18px}
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--star));width:0;transition:width .4s}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:0 0 14px}
+.sets button{border:3px solid var(--line);background:var(--card);border-radius:16px;padding:8px 6px;font-weight:800;font-size:.95rem;color:var(--ink);display:grid;justify-items:center;gap:2px;align-content:start}
+.sets button b{font-size:1.4rem;color:var(--accent);line-height:1.1}.sets [aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
 /* Steps */
 .steps{display:flex;gap:6px;margin:0 0 14px}
 .steps button{flex:1;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 4px;font-weight:800;font-size:.95rem;color:var(--muted)}
@@ -119,8 +122,96 @@ const SOUNDS = [
  {g:"oi", ex:"coin", e:"🪙", tip:"Toil in the soil: oi!", words:"c-oi-n s-oi-l b-oi-l p-oi-n-t j-oi-n oi-l", title:"The Coin in the Soil", story:"I dig in the soil. I find a coin! I point at the coin. Dad and I join hands. We put the coin in a tin."},
  {g:"ear", ex:"ear", e:"👂", tip:"Hear with your ear: ear!", words:"ear h-ear n-ear d-ear b-ear-d y-ear", title:"The Bug in the Beard", story:"Dad has a long beard. A bug is near Dad's ear. Can you hear it? Oh dear! The bug sits in the beard. Dad has fun with the bug."},
  {g:"air", ex:"chair", e:"🪑", tip:"Don't sit on my chair: air!", words:"h-air ch-air p-air f-air s-t-air-s", title:"At the Fair", story:"I sit on a chair at the fair. I have a red bow in my hair. I get a pair of socks. I run up the stairs. It is a fun fair!"},
- {g:"er", ex:"hammer", e:"🔨", tip:"Better letter: er!", words:"h-er l-e-tt-er l-a-dd-er d-i-nn-er s-u-mm-er h-a-mm-er", title:"Her Dad's Hammer", story:"Her dad has a hammer and a ladder. Her dad gets up the ladder. Bang, bang! Then it is dinner. She gets a letter from her sister."}
-].map((s,i)=>({...s,id:i+1,list:s.words.split(" ").map(w=>w.split("-"))}));
+ {g:"er", ex:"hammer", e:"🔨", tip:"Better letter: er!", words:"h-er l-e-tt-er l-a-dd-er d-i-nn-er s-u-mm-er h-a-mm-er", title:"Her Dad's Hammer", story:"Her dad has a hammer and a ladder. Her dad gets up the ladder. Bang, bang! Then it is dinner. She gets a letter from her sister."},
+// The other sets. Ids 1 to 19 never change, because his stars and his Todoist links use them
+ {"g": "s", "ex": "sun", "e": "☀️", "tip": "Hiss like a snake: sss!", "words": "s-u-n s-a-t s-i-t s-i-p b-u-s g-a-s", "title": "Sam in the Sun", "story": "Sam sat in the sun. Sam had a sip. Sid got on the bus. Sam sat on the bus.", "set": 1},
+ {"g": "a", "ex": "ant", "e": "🐜", "tip": "Open wide: a, a, ant!", "words": "a-n-t c-a-t h-a-t m-a-p b-a-g r-a-n", "title": "The Cat in the Hat", "story": "A cat had a hat. An ant ran on the hat. The cat ran. The man had the hat.", "set": 1},
+ {"g": "t", "ex": "tap", "e": "🚰", "tip": "Tip of your tongue, quick: t!", "words": "t-a-p t-e-n t-i-n c-u-t h-o-t p-e-t", "title": "Ted and the Tap", "story": "Ted got a tin. Ted put the tin at the tap. The tin got hot. Ted ran!", "set": 1},
+ {"g": "p", "ex": "pen", "e": "🖊️", "tip": "Pop your lips: p!", "words": "p-e-n p-i-g p-a-n p-o-t c-u-p m-a-p", "title": "Pip the Pig", "story": "Pip the pig had a pen. Pip sat on a pan. The pan hit a cup. Pip hid in a pot.", "set": 1},
+ {"g": "i", "ex": "insect", "e": "🐛", "tip": "A little smile: i, i, insect!", "words": "i-n i-t p-i-n b-i-g d-i-g l-i-p", "title": "The Big Pig", "story": "A big pig did dig. The pig hid in the pit. A bug bit his lip. Get in the bin, bug!", "set": 1},
+ {"g": "n", "ex": "net", "e": "🥅", "tip": "Hum with your tongue up: nnn!", "words": "n-e-t n-u-t n-a-p r-u-n t-e-n b-i-n", "title": "Nan and the Nut", "story": "Nan had a nut. Ben ran in the sun. Nan had a nap. Ben hid the nut in a net.", "set": 1},
+ {"g": "m", "ex": "map", "e": "🗺️", "tip": "Lips shut and hum: mmm!", "words": "m-a-p m-a-n m-u-d m-o-p h-a-m g-u-m", "title": "Mum and the Mud", "story": "Mum had a map. Tim fell in the mud. Mum got a mop. Tim had jam and ham.", "set": 1},
+ {"g": "d", "ex": "dog", "e": "🐶", "tip": "Tap your tongue: d!", "words": "d-o-g d-i-g d-e-n m-u-d b-e-d s-a-d", "title": "Dan the Dog", "story": "Dan the dog did dig. Dan hid in his den. Dan got mud on the bed. Dad got mad!", "set": 1},
+ {"g": "g", "ex": "gate", "e": "🚪", "tip": "At the back of your mouth: g!", "words": "g-e-t g-o-t g-a-p b-u-g l-e-g b-i-g", "title": "A Bug on a Leg", "story": "Gus got a big bug. The bug ran up his leg. Get off, bug! The bug got in a bag.", "set": 1},
+ {"g": "o", "ex": "octopus", "e": "🐙", "tip": "Round mouth: o, o, octopus!", "words": "o-n o-ff h-o-t d-o-g b-o-x p-o-t", "title": "The Hot Dog", "story": "A dog sat on a log. The dog got hot. Get off the log, dog! The dog hid in a box.", "set": 1},
+ {"g": "c", "ex": "cat", "e": "🐱", "tip": "A tiny cough: c!", "words": "c-a-t c-u-p c-a-n c-o-t c-a-p c-u-t", "title": "The Cat in the Cap", "story": "The cat had a cap. The cat sat in the cot. A cup fell on the cat. Run, cat!", "set": 1},
+ {"g": "k", "ex": "king", "e": "👑", "tip": "The same sound as c: k!", "words": "k-i-t k-i-d K-e-n s-k-i-n k-i-ng k-i-ss", "title": "Ken and the King", "story": "Ken had a kit. The king met Ken. Ken and the king had a kip. Kim got a kiss.", "set": 1},
+ {"g": "ck", "ex": "duck", "e": "🦆", "tip": "Two letters, one sound. It comes at the end: ck!", "words": "d-u-ck s-o-ck b-a-ck k-i-ck r-o-ck l-i-ck", "title": "The Duck and the Sock", "story": "A duck had a sock. The duck sat on a rock. Quack! Mick got his sock back. The duck had bad luck.", "set": 1},
+ {"g": "e", "ex": "egg", "e": "🥚", "tip": "Mouth half open: e, e, egg!", "words": "e-gg t-e-n b-e-d r-e-d l-e-g w-e-t", "title": "Ten Red Hens", "story": "Ten red hens sat on a bed. The hens had eggs. Ted fed the hens. Get up, hens!", "set": 1},
+ {"g": "u", "ex": "umbrella", "e": "☂️", "tip": "Mouth open, low voice: u, u, up!", "words": "u-p s-u-n c-u-p m-u-d r-u-n b-u-s", "title": "Up in the Sun", "story": "The sun is up. A bug sat on a bun. Run, bug, run! Mum had fun in the mud.", "set": 1},
+ {"g": "r", "ex": "rat", "e": "🐀", "tip": "Growl a little: rrr!", "words": "r-a-t r-e-d r-u-n r-i-p r-o-d r-u-g", "title": "The Red Rug", "story": "A rat ran on a red rug. Ron ran at the rat. Rip! The rat hid in the rug.", "set": 1},
+ {"g": "h", "ex": "hat", "e": "🎩", "tip": "Breathe out on your hand: h!", "words": "h-a-t h-e-n h-o-t h-i-t h-u-t h-u-g", "title": "Hen in a Hut", "story": "A hen had a hat. The hen sat in a hut. It got hot in the hut. Dad had a hug.", "set": 1},
+ {"g": "b", "ex": "bat", "e": "🏏", "tip": "Press your lips and pop: b!", "words": "b-a-t b-e-d b-u-s b-i-n r-u-b w-e-b", "title": "Bob and the Bat", "story": "Bob had a bat. Ben had a big bag. The bat bit the bag. Bob hid in the tub.", "set": 1},
+ {"g": "f", "ex": "fan", "e": "🪭", "tip": "Teeth on your lip and blow: fff!", "words": "f-a-n f-u-n f-i-t f-o-g i-f f-i-n", "title": "Fun in the Fog", "story": "A fox had a fan. It is fun in the fog. Fred fell in the fog. The fox had a fig.", "set": 1},
+ {"g": "ff", "ex": "cuff", "e": "🧥", "tip": "Two letters, one sound: ff!", "words": "o-ff h-u-ff p-u-ff c-u-ff s-n-i-ff s-t-u-ff", "title": "Huff and Puff", "story": "Jeff can huff and puff. His hat fell off. Sniff, sniff! Jeff had mud on his cuff.", "set": 1},
+ {"g": "l", "ex": "leg", "e": "🦵", "tip": "Tongue up behind your teeth: lll!", "words": "l-e-g l-i-p l-o-g l-i-d l-a-p l-e-t", "title": "Len and the Log", "story": "Len sat on a log. A bug got on his leg. Let it run! Len had a nap on my lap.", "set": 1},
+ {"g": "ll", "ex": "bell", "e": "🔔", "tip": "Two letters, one sound: ll!", "words": "b-e-ll h-i-ll d-o-ll f-e-ll t-e-ll w-e-ll", "title": "Jill on the Hill", "story": "Jill ran up the hill. Jill had a doll. The doll fell. Ring the bell! Jill is not well.", "set": 1},
+ {"g": "ss", "ex": "dress", "e": "👗", "tip": "Two letters, one long hiss: ss!", "words": "m-e-ss h-i-ss k-i-ss m-i-ss f-u-ss d-r-e-ss", "title": "A Big Mess", "story": "Tess had a red dress. The cat had a hiss. It is a mess! Mum had a kiss. No fuss, Tess.", "set": 1},
+ {"g": "j", "ex": "jam", "e": "🍓", "tip": "Push your lips out: j!", "words": "j-a-m j-e-t j-o-g j-u-g j-o-b J-i-m", "title": "Jim and the Jam", "story": "Jim had a jug. Jen had red jam. Jim ran for a jog. Jam got on the jet!", "set": 2},
+ {"g": "v", "ex": "van", "e": "🚐", "tip": "Teeth on your lip and buzz: vvv!", "words": "v-a-n v-e-t v-e-s-t v-i-v-i-d v-e-l-v-e-t v-a-t", "title": "The Vet in the Van", "story": "The vet had a van. Val had a sick dog. Val got in the van. Viv had a red vest.", "set": 2},
+ {"g": "w", "ex": "web", "e": "🕸️", "tip": "Small round lips: w!", "words": "w-e-b w-e-t w-i-n w-i-g w-a-g w-e-ll", "title": "Wes in the Wet", "story": "Wes got wet. A bug sat in a web. Wag, dog, wag! Will had a wig. Wes can win.", "set": 2},
+ {"g": "x", "ex": "fox", "e": "🦊", "tip": "Two quick sounds, k and s: x!", "words": "f-o-x b-o-x m-i-x s-i-x w-a-x f-i-x", "title": "Six in a Box", "story": "A fox sat in a box. Max had six eggs. Mix it up! The box fell. Can Max fix it?", "set": 2},
+ {"g": "y", "ex": "yak", "e": "🐂", "tip": "A smile and a pull: y!", "words": "y-e-s y-a-k y-a-m y-e-t y-e-ll y-u-m", "title": "The Yak", "story": "Yes, it is a yak! The yak had a yam. Yum! Did the yak yell? Not yet.", "set": 2},
+ {"g": "z", "ex": "zip", "e": "🤐", "tip": "Buzz like a bee: zzz!", "words": "z-i-p z-a-p z-i-g-z-a-g Z-a-ck z-e-s-t z-e-n", "title": "Zig and Zag", "story": "Zack had a red zip. Zap! A bug went zig and zag. Zed had a nap. Zip it up!", "set": 2},
+ {"g": "zz", "ex": "buzz", "e": "🐝", "tip": "Two letters, one buzz: zz!", "words": "b-u-zz f-i-zz j-a-zz f-u-zz f-r-i-zz", "title": "Buzz and Fizz", "story": "Buzz! A bug got in the pop. Fizz! The bug had fuzz on its leg. I like jazz.", "set": 2},
+ {"g": "qu", "ex": "queen", "e": "👸", "tip": "Two letters that stay together: qu!", "words": "qu-i-t qu-i-z qu-i-ck qu-a-ck qu-i-ll qu-ee-n", "title": "The Quick Quiz", "story": "The queen had a quiz. Quick! A duck sat with the queen. Quack, quack! The duck did not quit.", "set": 2},
+ {"g": "ure", "ex": "cure", "e": "💊", "tip": "Three letters, one sound: ure, like cure.", "words": "c-ure p-ure l-ure s-e-c-ure m-a-n-ure", "title": "The Cure", "story": "The cow is sick. The vet had a cure. The milk is pure. Is the gate secure? The cow is well!", "set": 3},
+ {"g": "st", "ex": "star", "e": "⭐", "tip": "Say s, then t, and slide: st!", "words": "s-t-o-p s-t-e-p s-t-e-m b-e-s-t n-e-s-t f-a-s-t", "title": "The Best Nest", "story": "Stop! Step back. A hen is in the nest. It is the best nest. Stan ran fast.", "set": 4},
+ {"g": "sp", "ex": "spoon", "e": "🥄", "tip": "Say s, then p, and slide: sp!", "words": "s-p-o-t s-p-i-n s-p-i-ll s-p-e-ll s-p-oo-n s-p-e-n-d", "title": "Spot Can Spin", "story": "Spot is a dog. Spot can spin and spin. Spot hit the spoon. Oh no, a spill!", "set": 4},
+ {"g": "sn", "ex": "snail", "e": "🐌", "tip": "Say s, then n, and slide: sn!", "words": "s-n-a-p s-n-a-ck s-n-i-p s-n-i-ff s-n-ai-l s-n-u-g", "title": "The Snug Snail", "story": "A snail sat in the sun. Snap! It had a snack. Sniff, sniff. The snail is snug in bed.", "set": 4},
+ {"g": "sl", "ex": "slug", "e": "🐌", "tip": "Say s, then l, and slide: sl!", "words": "s-l-u-g s-l-i-p s-l-i-m s-l-a-m s-l-e-d s-l-ee-p", "title": "The Slug on the Sled", "story": "A slug got on a sled. Slip! The slug went fast. Slam! The slug went to sleep.", "set": 4},
+ {"g": "sm", "ex": "smell", "e": "👃", "tip": "Say s, then m, and slide: sm!", "words": "s-m-e-ll s-m-a-sh s-m-u-g s-m-o-ck s-m-ar-t s-m-oo-th", "title": "A Bad Smell", "story": "I smell eggs. Smash! The egg fell. Dad got his smart top wet. The cat looks smug.", "set": 4},
+ {"g": "sw", "ex": "swim", "e": "🏊", "tip": "Say s, then w, and slide: sw!", "words": "s-w-i-m s-w-i-ng s-w-ee-t s-w-i-sh s-w-ee-p s-w-e-p-t", "title": "Swim and Swing", "story": "I can swim in the sea. Swish! I can sit on a swing. Mum has a sweet. Dad can sweep.", "set": 4},
+ {"g": "bl", "ex": "black", "e": "⚫", "tip": "Say b, then l, and slide: bl!", "words": "b-l-a-ck b-l-o-ck b-l-o-b b-l-i-n-k b-l-e-n-d b-l-o-t", "title": "The Black Block", "story": "I have a black block. Blink! A blob fell on the block. Dad can blend the red and the black.", "set": 4},
+ {"g": "cl", "ex": "clap", "e": "👏", "tip": "Say c, then l, and slide: cl!", "words": "c-l-a-p c-l-i-p c-l-o-ck c-l-u-b c-l-i-ff c-l-a-m", "title": "Clap, Clap!", "story": "Clap, clap! The clock went tick. A clam sat on the cliff. I got a red clip at the club.", "set": 4},
+ {"g": "fl", "ex": "flag", "e": "🚩", "tip": "Say f, then l, and slide: fl!", "words": "f-l-a-g f-l-a-t f-l-i-p f-l-o-p f-l-a-p f-l-oa-t", "title": "The Flag", "story": "A flag is up. Flap, flap! The flag fell flat on the mud. Flip it up. The flag can float.", "set": 4},
+ {"g": "gl", "ex": "glad", "e": "😊", "tip": "Say g, then l, and slide: gl!", "words": "g-l-a-d g-l-u-m g-l-e-n g-l-u-g g-l-ee g-l-i-n-t", "title": "Glad and Glum", "story": "Glen is glum. His milk went glug, glug. I see a glint. It is his cup! Glen is glad.", "set": 4},
+ {"g": "pl", "ex": "plum", "e": "🍑", "tip": "Say p, then l, and slide: pl!", "words": "p-l-u-m p-l-u-g p-l-o-t p-l-o-p p-l-u-s p-l-a-n", "title": "Plop!", "story": "I have a plan. I got a plum. Plop! The plum fell in the bath. Pull out the plug!", "set": 4},
+ {"g": "br", "ex": "brick", "e": "🧱", "tip": "Say b, then r, and slide: br!", "words": "b-r-i-ck b-r-a-g b-r-i-m b-r-u-sh b-r-i-ng b-r-ow-n", "title": "Brad and the Brick", "story": "Brad had a brown brick. Bring a brush! Brad got the mud off. Brad can brag.", "set": 4},
+ {"g": "cr", "ex": "crab", "e": "🦀", "tip": "Say c, then r, and slide: cr!", "words": "c-r-a-b c-r-o-p c-r-a-ck c-r-i-s-p c-r-u-s-t c-r-u-sh", "title": "The Crab and the Crisp", "story": "A crab had a crisp. Crack! It went crunch. The crab ran from the crust.", "set": 4},
+ {"g": "dr", "ex": "drum", "e": "🥁", "tip": "Say d, then r, and slide: dr!", "words": "d-r-u-m d-r-o-p d-r-i-p d-r-e-ss d-r-a-g d-r-i-ll", "title": "Drip, Drop, Drum", "story": "Drip, drop! I hit my drum. Drag it in! The drum is wet. Mum has a dress with a drum on it.", "set": 4},
+ {"g": "fr", "ex": "frog", "e": "🐸", "tip": "Say f, then r, and slide: fr!", "words": "f-r-o-g f-r-o-m f-r-e-sh f-r-e-t f-r-i-ll f-r-o-s-t", "title": "Fred the Frog", "story": "Fred the frog had a swim. The pond had frost on it. Do not fret, frog! Fred got a fresh bug from Dad.", "set": 4},
+ {"g": "gr", "ex": "green", "e": "🟢", "tip": "Say g, then r, and slide: gr!", "words": "g-r-i-n g-r-a-b g-r-i-p g-r-i-t g-r-ee-n g-r-a-ss", "title": "The Green Grass", "story": "Gran sat on the green grass. Gran had a grin. Grab the bug! Get a grip, Gran!", "set": 4},
+ {"g": "tr", "ex": "tree", "e": "🌳", "tip": "Say t, then r, and slide: tr!", "words": "t-r-i-p t-r-a-p t-r-o-t t-r-u-ck t-r-ee t-r-ai-n", "title": "The Trip", "story": "We went on a trip. The truck had to stop. A tree fell! We had to trot to the train.", "set": 4},
+ {"g": "nd", "ex": "hand", "e": "✋", "tip": "At the end, slide n into d: nd!", "words": "h-a-n-d s-a-n-d p-o-n-d b-e-n-d l-a-n-d w-i-n-d", "title": "Sand in My Hand", "story": "I had sand in my hand. The wind got up. I sat at the pond. The sand went in the pond.", "set": 4},
+ {"g": "nt", "ex": "tent", "e": "⛺", "tip": "At the end, slide n into t: nt!", "words": "t-e-n-t w-e-n-t a-n-t h-u-n-t m-i-n-t b-e-n-t", "title": "Ant in the Tent", "story": "We went in a tent. An ant went in the tent. Dad had a mint. The hunt for the ant is on!", "set": 4},
+ {"g": "mp", "ex": "lamp", "e": "💡", "tip": "At the end, slide m into p: mp!", "words": "l-a-m-p j-u-m-p c-a-m-p b-u-m-p d-a-m-p l-u-m-p", "title": "Jump at Camp", "story": "We went to camp. Jump! Bump! I hit the lamp. I had a lump on my leg. The camp is damp.", "set": 4},
+ {"g": "ay", "ex": "play", "e": "🛝", "tip": "It makes the same sound as ai. It comes at the end: ay!", "words": "d-ay p-l-ay s-ay m-ay t-r-ay s-t-ay", "title": "A Day to Play", "story": "It is a sunny day. I play with clay. Dad has a tray. May I stay and play? Hooray!", "set": 5},
+ {"g": "ou", "ex": "cloud", "e": "☁️", "tip": "It makes the same sound as ow in cow: ou!", "words": "ou-t l-ou-d c-l-ou-d sh-ou-t r-ou-n-d f-ou-n-d", "title": "The Loud Cloud", "story": "I went out. I found a round stone. Boom! A loud cloud! I shout and run to the house.", "set": 5},
+ {"g": "ie", "ex": "pie", "e": "🥧", "tip": "It makes the same sound as igh: ie!", "words": "p-ie t-ie l-ie d-ie t-r-ie-d f-r-ie-d", "title": "The Pie and the Tie", "story": "Dad had a pie. Dad got pie on his tie. Dad tried to rub it off. We had fried eggs.", "set": 5},
+ {"g": "ea", "ex": "sea", "e": "🌊", "tip": "It makes the same sound as ee: ea!", "words": "s-ea t-ea r-ea-d b-ea-ch l-ea-f ea-t", "title": "Tea at the Sea", "story": "We went to the sea. We had tea on the beach. I can read and eat. A leaf fell in my tea!", "set": 5},
+ {"g": "oy", "ex": "boy", "e": "👦", "tip": "It makes the same sound as oi. It comes at the end: oy!", "words": "b-oy t-oy j-oy R-oy e-n-j-oy c-ow-b-oy", "title": "The Boy and the Toy", "story": "Roy is a boy. Roy has a toy. The toy is a cowboy. I enjoy the toy. What joy!", "set": 5},
+ {"g": "ir", "ex": "bird", "e": "🐦", "tip": "It makes the same sound as ur: ir!", "words": "b-ir-d g-ir-l sh-ir-t d-ir-t s-k-ir-t f-ir-s-t", "title": "The Bird and the Girl", "story": "A girl had a red shirt. A bird sat in the dirt. The girl was first to see the bird. Chirp!", "set": 5},
+ {"g": "ue", "ex": "glue", "e": "🧴", "tip": "It makes the long oo sound: ue!", "words": "b-l-ue g-l-ue t-r-ue c-l-ue S-ue", "title": "Sue and the Glue", "story": "Sue had blue glue. Oh no! The glue fell. Is it true? Look for a clue. Sue has a blue hand!", "set": 5},
+ {"g": "aw", "ex": "paw", "e": "🐾", "tip": "It makes the same sound as or: aw!", "words": "p-aw s-aw j-aw c-l-aw d-r-aw s-t-r-aw", "title": "The Cat's Paw", "story": "I saw a cat. The cat had a cut on its paw. It has a long claw. I can draw a cat on the straw.", "set": 5},
+ {"g": "wh", "ex": "wheel", "e": "🛞", "tip": "It makes the same sound as w: wh!", "words": "wh-e-n wh-i-p wh-ee-l wh-i-ch wh-i-s-k wh-a-ck", "title": "Which Wheel?", "story": "Which wheel is it? When can we go? Dad has a whisk. He can whip up an egg. Whack!", "set": 5},
+ {"g": "ph", "ex": "dolphin", "e": "🐬", "tip": "It makes the same sound as f: ph!", "words": "d-o-l-ph-i-n g-r-a-ph ph-o-n-i-c-s e-l-e-ph-a-n-t a-l-ph-a-b-e-t", "title": "The Elephant Photo", "story": "I had my photo with an elephant. Phil saw a dolphin. I can sing the alphabet. Smile for the photo!", "set": 5},
+ {"g": "ew", "ex": "screw", "e": "🔩", "tip": "It makes the long oo sound: ew!", "words": "ch-ew f-l-ew g-r-ew b-l-ew d-r-ew s-c-r-ew", "title": "The Wind Blew", "story": "The wind blew. My hat flew off! The tree grew and grew. I drew the tree. The dog can chew a stick.", "set": 5},
+ {"g": "oe", "ex": "toe", "e": "🦶", "tip": "It makes the same sound as oa: oe!", "words": "t-oe J-oe h-oe f-oe w-oe", "title": "Joe's Toe", "story": "Joe has a hoe. Joe goes to dig. Ouch! The hoe hit his toe. Joe goes to bed.", "set": 5},
+ {"g": "au", "ex": "astronaut", "e": "🧑‍🚀", "tip": "It makes the same sound as or: au!", "words": "P-au-l l-au-n-ch h-au-n-t h-au-l Au-g-u-s-t", "title": "The Launch", "story": "Paul went to see the launch in August. The astronaut sat in the rocket. Haul it up! Launch!", "set": 5},
+ {"g": "a-e", "ex": "cake", "e": "🎂", "tip": "Magic e! It jumps over and makes a say ay: a-e!", "words": "c-a-k-e g-a-m-e m-a-k-e l-a-k-e t-a-k-e c-a-v-e", "title": "The Cake at the Lake", "story": "We take a cake to the lake. Jake can make a game. The cake fell in the lake! We ate the rest.", "set": 5},
+ {"g": "e-e", "ex": "theme park", "e": "🎡", "tip": "Magic e! It makes e say ee: e-e!", "words": "P-e-t-e e-v-e S-t-e-v-e th-e-m-e c-o-m-p-e-t-e", "title": "Pete and Steve", "story": "Pete and Steve went to a theme park. These hats are red. Pete had fun with Steve.", "set": 5},
+ {"g": "i-e", "ex": "bike", "e": "🚲", "tip": "Magic e! It makes i say igh: i-e!", "words": "b-i-k-e t-i-m-e l-i-k-e r-i-d-e k-i-t-e f-i-v-e", "title": "Time to Ride", "story": "I like my bike. It is time to ride. I ride for a mile. I can see five kites. I smile!", "set": 5},
+ {"g": "o-e", "ex": "home", "e": "🏡", "tip": "Magic e! It makes o say oa: o-e!", "words": "h-o-m-e j-o-k-e b-o-n-e r-o-p-e s-t-o-n-e h-o-l-e", "title": "The Bone in the Hole", "story": "The dog has a bone. The dog digs a hole with his nose. He hits a stone. Then he goes home.", "set": 5},
+ {"g": "u-e", "ex": "cube", "e": "🧊", "tip": "Magic e! It makes u say yoo: u-e!", "words": "c-u-b-e t-u-b-e f-u-m-e c-u-t-e t-u-n-e m-u-t-e", "title": "The Huge Cube", "story": "I have a huge cube. I use a tube to hum a tune. The cute cat sits on the cube.", "set": 5}
+].map((s,i)=>({set:3,...s,id:i+1,list:s.words.split(" ").map(w=>w.split("-"))}));
+const SETS=[[1,"First letters","Single letters and their sounds"],[2,"More letters","j to qu"],[3,"Letter teams","Two or three letters, one sound"],[4,"Blends","Two sounds that slide together"],[5,"New spellings","Sounds he knows, spelt a new way"]];
+// His path: finish the letter teams, then blends, then new spellings. The letter sets are for practice
+const PATH=[3,4,5,1,2].flatMap(k=>SOUNDS.filter(s=>s.set===k));
+const SAME={ff:"l_f",ll:"l_l",ss:"l_s",zz:"l_z",gg:"l_g",ure:"ure",ay:"s6",ou:"s15",ie:"s8",ea:"s7",oy:"s16",ir:"s14",ue:"s10",aw:"s13",wh:"l_w",ph:"l_f",ew:"s10",oe:"s9",au:"s13","a-e":"s6","e-e":"s7","i-e":"s8","o-e":"s9","u-e":"yoo"};
+// the recording, or recordings, for a spelling
+const clips=g=>{g=g.toLowerCase();if(SAME[g])return[SAME[g]];const o=SOUNDS.find(x=>x.g===g);if(o&&o.id<20)return["s"+o.id];if(o&&o.set===4)return[...g].map(c=>"l_"+c);return["l_"+g]};
+const sClips=s=>s.id<20?["s"+s.id]:clips(s.g);
+const isSplit=s=>/^.-e$/.test(s.g);
+// which parts of a split-up word make the target sound
+function hits(s,w){const l=w.map(x=>x.toLowerCase());if(isSplit(s))return l.map((_,i)=>i===l.length-3||i===l.length-1);
+  if(s.set===4){const i=l.findIndex((x,j)=>x+l[j+1]===s.g);return l.map((_,j)=>j===i||j===i+1)}return l.map(p=>p===s.g)}
+// does a whole word contain the target spelling? Letters inside a team, as in the h of "the", don't count
+const SKIP={s:"is his has as was",e:"the he she me we be",o:"to of do no go so",i:"i",u:"put",a:"was all",y:"my by"};
+function hasG(s,b){b=b.toLowerCase();if(isSplit(s))return new RegExp(s.g[0]+"[bcdfgklmnpstvz]e(s)?$").test(b);
+  if(s.g.length>1)return b.includes(s.g);
+  if((SKIP[s.g]||"").split(" ").includes(b))return false;
+  return b.replace(/ch|sh|th|ng|nk|ck|qu|ai|ee|igh|oa|oo|ar|or|ur|ow|oi|ear|air|er|ay|ou|ea/g," ").includes(s.g)}
 const TRICKY = new Set(["said"]); // has the letters but not the sound
 
 // ---------- Helpers ----------
@@ -150,8 +241,9 @@ function say(text,opts={}){
 
 // ---------- Recorded pure sounds (sounds/s<N>.mp3 for each target sound, sounds/l_<letters>.mp3 for the rest) ----------
 const clipCache={};
-const BUZZY_TH=new Set(["this","that","then","with","the","them","than","they"]);
-function clipFor(s,g,word){if(g==="th"&&BUZZY_TH.has(word))return "sounds/s3v.mp3";return g===s.g?`sounds/s${s.id}.mp3`:`sounds/l_${g}.mp3`}
+const BUZZY_TH=new Set(["this","that","then","with","the","them","than","they","these","smooth"]);
+function clipFor(s,g,word){if(g==="-")return[];if(g==="@")return sClips(s);if(g==="th"&&BUZZY_TH.has(word.toLowerCase()))return["s3v"];return g===s.g?sClips(s):clips(g)}
+async function playAll(list){for(const c of list)await playClip(`sounds/${c}.mp3`)}
 function playClip(src){
   return new Promise(res=>{
     if("speechSynthesis" in window)speechSynthesis.cancel();
@@ -171,17 +263,19 @@ function fromHash(){const m=location.hash.match(/s=(\d+)(?:&step=(\w+))?/);if(m&
 window.addEventListener("hashchange",()=>{fromHash();render()});
 
 function totalStars(){return SOUNDS.reduce((a,s)=>a+((P[s.id]||{}).stars||0),0)}
-function nextId(){const s=SOUNDS.find(s=>!((P[s.id]||{}).stars));return s?s.id:null}
+function nextId(){const s=PATH.find(s=>!((P[s.id]||{}).stars));return s?s.id:null}
 
 // ---------- Hub ----------
+let hubSet=0;
 function hub(){
-  const t=totalStars(),max=SOUNDS.length*3,nx=nextId();
-  return `<header class="top"><h1>🔤 ${NAME}'s Phonics</h1><span class="pill">⭐ ${t}</span></header>
-  <p class="intro">Pick a sound. Hear it, read the words, read the story, then win stars in the quiz!</p>
-  <div class="bar" aria-label="Progress"><i style="width:${Math.round(t/max*100)}%"></i></div>
-  <div class="grid">${SOUNDS.map(s=>{const st=(P[s.id]||{}).stars||0;
-    return `<button class="tile${s.id===nx?" next":""}${st?" done":""}" data-go="${s.id}" aria-label="Sound ${s.id}: ${s.g} as in ${s.ex}">
-    <span class="n">${s.id}</span><div class="e">${s.e}</div><div class="g">${s.g}</div><div class="w">${s.ex}</div>
+  const nx=nextId(),k=hubSet||(SOUNDS[(nx||1)-1]).set,L=SOUNDS.filter(s=>s.set===k),got=L.filter(s=>(P[s.id]||{}).stars).length,S=SETS[k-1];
+  return `<header class="top"><h1>🔤 ${NAME}'s Phonics</h1><span class="pill">⭐ ${totalStars()}</span></header>
+  <div class="sets" role="group" aria-label="Sets">${SETS.map(([i,n])=>`<button data-set="${i}" aria-pressed="${i===k}"><b>${i}</b>${n}</button>`).join("")}</div>
+  <p class="intro">${S[2]}. ${got} of ${L.length} done.</p>
+  <div class="bar" aria-label="Progress"><i style="width:${Math.round(got/L.length*100)}%"></i></div>
+  <div class="grid">${L.map(s=>{const st=(P[s.id]||{}).stars||0;
+    return `<button class="tile${s.id===nx?" next":""}${st?" done":""}" data-go="${s.id}" aria-label="${s.g} as in ${s.ex}">
+    ${s.id<20?`<span class="n">${s.id}</span>`:""}<div class="e">${s.e}</div><div class="g">${s.g}</div><div class="w">${s.ex}</div>
     <div class="st">${"★".repeat(st)}${"☆".repeat(3-st)}</div></button>`}).join("")}</div>`;
 }
 
@@ -192,7 +286,7 @@ function soundPage(s){
   const tabs=STEPS.map(([k,l])=>`<button class="${k===step?"on":""}${(r.steps[k]||(k==="quiz"&&r.stars))&&k!==step?" ok":""}" data-step="${k}">${l}</button>`).join("");
   let body="";
   if(step==="meet")body=meet(s);else if(step==="words")body=wordsView(s);else if(step==="story")body=storyView(s);else body=quizView(s);
-  return `<header class="top"><button class="back" data-home>← Sounds</button><h1>Sound ${s.id}: ${s.g}</h1><span class="pill">${"★".repeat(r.stars)}${"☆".repeat(3-r.stars)}</span></header>
+  return `<header class="top"><button class="back" data-home>← Sounds</button><h1>${s.id<20?`Sound ${s.id}: `:"Sound: "}${s.g}</h1><span class="pill">${"★".repeat(r.stars)}${"☆".repeat(3-r.stars)}</span></header>
   <nav class="steps">${tabs}</nav>${body}`;
 }
 function meet(s){
@@ -202,10 +296,10 @@ function meet(s){
   <p class="hint">Say the sound 3 times with Dada or Mama, then tap Next.</p>
   <div class="row"><button class="btn alt" data-mark="meet" data-next="words">I can say it! Next →</button></div></div>`;
 }
-function gsHtml(parts,g,id){return `<span class="gs" data-word="${parts.join("")}" ${id?`id="${id}"`:""}>${parts.map(p=>`<span class="${p.length>1?"multi":""}${p===g?" t":""}" data-g="${p}" role="button" tabindex="0" aria-label="Hear ${p}">${p}</span>`).join("")}</span>`}
+function gsHtml(parts,s,id){const h=hits(s,parts),sp=isSplit(s);return `<span class="gs" data-word="${parts.join("")}" ${id?`id="${id}"`:""}>${parts.map((p,i)=>`<span class="${p.length>1?"multi":""}${h[i]?" t":""}" data-g="${sp&&h[i]?(i===parts.length-1?"-":"@"):p}" role="button" tabindex="0" aria-label="Hear ${p}">${p}</span>`).join("")}</span>`}
 function wordsView(s){
   return `<div class="card"><p class="h2">Read the words</p><p class="hint">Tap a letter to hear its sound. Say each sound, then blend. <b>👆 Blend</b> says the sounds and then the word.</p>
-  <div class="words">${s.list.map((w,i)=>`<div class="word" id="wc${i}">${gsHtml(w,s.g,"gs"+i)}
+  <div class="words">${s.list.map((w,i)=>`<div class="word" id="wc${i}">${gsHtml(w,s,"gs"+i)}
    <div class="tiny"><button data-blend="${i}">👆 Blend</button><button data-sayw="${i}">🔊</button></div></div>`).join("")}</div>
   <div class="row"><button class="btn alt" data-mark="words" data-next="story">I read them all! Next →</button></div></div>`;
 }
@@ -213,7 +307,7 @@ function storyTokens(s){
   return s.story.split(/(\s+)/).map(tok=>{
     if(/^\s+$/.test(tok))return {sp:tok};
     const bare=tok.replace(/[^A-Za-z']/g,"").toLowerCase().replace(/'s$/,"");
-    const has=bare.includes(s.g)&&!TRICKY.has(bare);
+    const has=hasG(s,bare)&&!TRICKY.has(bare);
     return {tok,bare,has};
   });
 }
@@ -232,17 +326,18 @@ function storyView(s){
 // ---------- Quiz ----------
 let Q=null;
 function others(s){ // words from other sounds that do NOT contain this sound's letters
-  return SOUNDS.filter(o=>o.id!==s.id).flatMap(o=>o.list).filter(w=>!w.includes(s.g)&&!join(w).includes(s.g));
+  const near={1:[1],2:[1,2],3:[3],4:[1,4],5:[3,5]}[s.set],own=sClips(s).join();
+  return SOUNDS.filter(o=>o.id!==s.id&&near.includes(o.set)).flatMap(o=>o.list).filter(w=>!hasG(s,join(w))&&(s.set===4||!w.some(p=>clips(p).join()===own))&&!join(w).toLowerCase().includes(s.g)).filter((w,i,a)=>a.findIndex(x=>join(x)===join(w))===i);
 }
 function buildQuiz(s){
   const qs=[],mine=s.list,oth=others(s);
-  const gOpts=[...new Set(SOUNDS.map(o=>o.g))].filter(g=>g!==s.g);
+  const own=sClips(s).join(),gOpts=[...new Set(SOUNDS.filter(o=>o.set===s.set||(s.set===2&&o.set===1)).map(o=>o.g))].filter(g=>g!==s.g&&clips(g).join()!==own&&!/^n[dt]n[dt]$/.test(g+s.g));
   // 1) Which word has the sound? x2
   pick(mine,2).forEach(w=>qs.push({type:"has",prompt:`Which word has <b>${s.g}</b>?`,answer:join(w),opts:shuffle([join(w),...pick(oth,2).map(join)])}));
   // 2) Listen and tap the word you hear x2
   pick(mine,2).forEach(w=>{const sameSound=mine.filter(x=>x!==w);const d=[...pick(sameSound,1),...pick(oth,1)].map(join);qs.push({type:"hear",prompt:"🔊 Listen! Tap the word you hear.",speak:join(w),answer:join(w),opts:shuffle([join(w),...d])})});
   // 3) Missing sound x2
-  pick(mine,2).forEach(w=>{const parts=w.map(p=>p===s.g?null:p);qs.push({type:"gap",prompt:"Which sound is missing?",parts,word:join(w),answer:s.g,opts:shuffle([s.g,...pick(gOpts,2)])})});
+  pick(mine,2).forEach(w=>{const h=hits(s,w),parts=w.map((p,i)=>h[i]?null:p).filter((p,i)=>!(s.set===4&&p===null&&h[i-1]));qs.push({type:"gap",prompt:"🔊 Listen! Which sound is missing?",parts,speak:join(w),word:join(w),answer:s.g,opts:shuffle([s.g,...pick(gOpts,2)])})});
   return shuffle(qs);
 }
 function quizView(s){
@@ -251,7 +346,7 @@ function quizView(s){
   const q=Q.qs[Q.i];
   let mid="";
   if(q.type==="hear")mid=`<div class="row"><button class="btn" id="hearq">🔊 Hear it again</button></div>`;
-  if(q.type==="gap")mid=`<div class="qword">${q.parts.map(p=>p===null?`<span class="gap">&nbsp;</span>`:esc(p)).join("")}</div>`;
+  if(q.type==="gap")mid=`<div class="row"><button class="btn" id="hearq">🔊 Hear the word</button></div><div class="qword">${q.parts.map(p=>p===null?`<span class="gap">&nbsp;</span>`:esc(p)).join("")}</div>`;
   mid=`<div class="row" style="margin-top:6px"><button class="btn ghost" id="readq">🐢 Read to me</button></div>`+mid;
   return `<div class="card"><div class="qtop"><span>Question ${Q.i+1} of ${Q.qs.length}</span><span>⭐ ${Q.score}</span></div>
   <p class="qq">${q.prompt}</p>${mid}
@@ -261,19 +356,18 @@ function quizView(s){
 // Read the question and then each answer slowly, lighting up each answer as it is read.
 // Sounds (like "ai") are played from the recorded clips; words are spoken by the tablet's voice.
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-function soundClip(g){const s=SOUNDS.find(x=>x.g===g);return s?`sounds/s${s.id}.mp3`:`sounds/l_${g}.mp3`}
 let qReading=0;
 async function readQuestion(s){
   const run=++qReading,q=Q.qs[Q.i],idx=Q.i,btns=[...document.querySelectorAll(".opt")];
   const alive=()=>run===qReading&&Q&&Q.i===idx&&!Q.locked;
   btns.forEach(b=>b.classList.remove("reading-opt"));
-  if(q.type==="has"){await sayWait("Which word has",0.7);if(!alive())return;await playClip(`sounds/s${s.id}.mp3`)}
+  if(q.type==="has"){await sayWait("Which word has",0.7);if(!alive())return;await playAll(sClips(s))}
   else if(q.type==="hear"){await sayWait("Listen. Tap the word you hear.",0.7);if(!alive())return;await pause(300);await sayWait(q.speak,0.6)}
-  else await sayWait("Which sound is missing?",0.7);
+  else{await sayWait("Which sound is missing?",0.7);if(!alive())return;await pause(300);await sayWait(q.speak,0.6)}
   for(const b of btns){
     if(!alive())return;await pause(500);if(!alive())return;
     b.classList.add("reading-opt");
-    if(q.type==="gap")await playClip(soundClip(b.dataset.opt));else await sayWait(b.dataset.opt,0.6);
+    if(q.type==="gap")await playAll(clips(b.dataset.opt));else await sayWait(b.dataset.opt,0.6);
     await pause(250);b.classList.remove("reading-opt");
   }
 }
@@ -281,7 +375,7 @@ function starsFor(score,total){return score===total?3:score>=total-2?2:score>0?1
 function quizDone(s){
   const total=Q.qs.length,st=starsFor(Q.score,total),r=rec(s.id);
   if(!Q.saved){Q.saved=true;r.steps.quiz=true;if(st>r.stars)r.stars=st;r.last={score:Q.score,total,at:new Date().toISOString()};save(P);if(st===3)confetti()}
-  const nx=SOUNDS[s.id];
+  const nx=PATH[PATH.indexOf(s)+1];
   return `<div class="card center"><p class="h2">${st===3?"Amazing, "+NAME+"! 🎉":st===2?"Well done! 👏":"Good try! 💪"}</p>
   <div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div>
   <p class="say" style="font-size:1.3rem;font-weight:800">${Q.score} out of ${total} right</p>
@@ -296,11 +390,11 @@ function answer(btn){
   document.querySelectorAll(".opt").forEach(b=>{if(b.dataset.opt===q.answer)b.classList.add("right")});
   if(val===q.answer){Q.score++;fb.className="fb good";fb.textContent=["Yes! 🎉","Super! ⭐","Brilliant! 👏","Great reading! 🌟"][Math.floor(Math.random()*4)];say(q.word||q.answer)}
   else{btn.classList.add("wrong");fb.className="fb bad";fb.textContent="Oops! The answer is "+q.answer+".";Q.misses.push({word:q.word||q.answer,picked:val,prompt:q.prompt.replace(/<[^>]+>/g,"")});say(q.word||q.answer)}
-  setTimeout(()=>{Q.i++;Q.locked=false;render();if(Q.i<Q.qs.length&&Q.qs[Q.i].type==="hear")setTimeout(()=>say(Q.qs[Q.i].speak),300)},1500);
+  setTimeout(()=>{Q.i++;Q.locked=false;render();if(Q.i<Q.qs.length&&Q.qs[Q.i].speak)setTimeout(()=>say(Q.qs[Q.i].speak),300)},1500);
 }
 function mailReport(s){
   const total=Q.qs.length;
-  let body=`Hi Dada,\n\nI did phonics Sound ${s.id}: ${s.g} (as in ${s.ex}).\nScore: ${Q.score} out of ${total}\nStars: ${"★".repeat(starsFor(Q.score,total))}\n`;
+  let body=`Hi Dada,\n\nI did the phonics sound ${s.g} (as in ${s.ex}).\nScore: ${Q.score} out of ${total}\nStars: ${"★".repeat(starsFor(Q.score,total))}\n`;
   if(Q.misses.length){body+="\nI need to practise:\n";Q.misses.forEach(m=>body+=`- ${m.word} (I picked ${m.picked})\n`)}else body+="\nI got every one right! 🎉\n";
   body+=`\nLove,\n${NAME}`;
   location.href=`mailto:${PAPA}?subject=${encodeURIComponent(`${NAME}'s Phonics – ${s.g}: ${Q.score}/${total}`)}&body=${encodeURIComponent(body)}`;
@@ -321,15 +415,16 @@ function render(){
 document.addEventListener("click",e=>{
   const b=e.target.closest("button,[data-i],[data-g]");if(!b)return;
   const s=view.name==="sound"?SOUNDS[view.id-1]:null;
-  if(b.dataset.clip){playClip(b.dataset.clip==="s"?`sounds/s${s.id}.mp3`:`sounds/${b.dataset.clip}.mp3`);return}
-  if(b.dataset.g){b.classList.add("lit");playClip(clipFor(s,b.dataset.g,(b.parentElement.dataset.word||""))).then(()=>b.classList.remove("lit"));return}
-  if(b.dataset.go){Q=null;go({name:"sound",id:+b.dataset.go,step:"meet"});return}
+  if(b.dataset.clip){playAll(b.dataset.clip==="s"?sClips(s):[b.dataset.clip]);return}
+  if(b.dataset.g){b.classList.add("lit");playAll(clipFor(s,b.dataset.g,(b.parentElement.dataset.word||""))).then(()=>b.classList.remove("lit"));return}
+  if(b.dataset.set){hubSet=+b.dataset.set;render();return}
+  if(b.dataset.go){Q=null;hubSet=SOUNDS[+b.dataset.go-1].set;go({name:"sound",id:+b.dataset.go,step:"meet"});return}
   if(b.hasAttribute("data-home")){go({name:"hub"});return}
   if(b.dataset.step){if(b.dataset.step==="quiz")Q=null;go({name:"sound",id:s.id,step:b.dataset.step});
-    if(b.dataset.step==="quiz")setTimeout(()=>{if(Q&&Q.qs[0].type==="hear")say(Q.qs[0].speak)},300);return}
+    if(b.dataset.step==="quiz")setTimeout(()=>{if(Q&&Q.qs[0].speak)say(Q.qs[0].speak)},300);return}
   if(b.dataset.say){say(b.dataset.say);return}
   if(b.dataset.mark){rec(s.id).steps[b.dataset.mark]=true;save(P);Q=null;go({name:"sound",id:s.id,step:b.dataset.next});
-    if(b.dataset.next==="quiz")setTimeout(()=>{if(Q&&Q.qs[0].type==="hear")say(Q.qs[0].speak)},400);return}
+    if(b.dataset.next==="quiz")setTimeout(()=>{if(Q&&Q.qs[0].speak)say(Q.qs[0].speak)},400);return}
   if(b.dataset.sayw!=null){const i=+b.dataset.sayw;say(join(s.list[i]));$("#wc"+i).classList.add("heard");return}
   if(b.dataset.blend!=null){blend(s,+b.dataset.blend);return}
   if(b.id==="readall"){readAll(s);return}
@@ -338,7 +433,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.opt!=null){answer(b);return}
   if(b.id==="hearq"){qReading++;say(Q.qs[Q.i].speak);return}
   if(b.id==="readq"){readQuestion(s);return}
-  if(b.id==="again"){Q=null;render();setTimeout(()=>{if(Q.qs[0].type==="hear")say(Q.qs[0].speak)},300);return}
+  if(b.id==="again"){Q=null;render();setTimeout(()=>{if(Q.qs[0].speak)say(Q.qs[0].speak)},300);return}
   if(b.id==="mail"){mailReport(s);return}
 });
 let blending=0;
@@ -347,7 +442,7 @@ async function blend(s,i){
   spans.forEach(x=>x.classList.remove("lit"));
   for(const sp of spans){ // say each sound in turn
     if(run!==blending||!box.isConnected)return;
-    sp.classList.add("lit");await playClip(clipFor(s,sp.dataset.g,join(s.list[i])));
+    sp.classList.add("lit");await playAll(clipFor(s,sp.dataset.g,join(s.list[i])));
     await new Promise(r=>setTimeout(r,250));sp.classList.remove("lit");
   }
   if(run!==blending||!box.isConnected)return;
